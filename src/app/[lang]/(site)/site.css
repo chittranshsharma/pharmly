@@ -227,8 +227,6 @@
   font-size: 17px;
 }
 .sampleSign img {
-  width: 78px;
-  height: 78px;
   border-radius: 9px;
   image-rendering: pixelated;
 }
@@ -680,10 +678,6 @@
     bottom: 1%;
     border-radius: 14px;
   }
-  .sampleSign img {
-    width: 65px;
-    height: 65px;
-  }
   .sampleSign small {
     font-size: 13px;
   }
@@ -872,10 +866,6 @@
     font-size: 14px;
     padding: 5px 12px 5px 6px;
     gap: 5px;
-  }
-  .sampleSign img {
-    width: 58px;
-    height: 58px;
   }
   .benefits .wrap {
     gap: 24px 16px;

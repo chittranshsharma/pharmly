@@ -88,6 +88,14 @@ try {
           () => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))),
         )
         if (!route) {
+          const qr = page.locator('.sampleSign img')
+          assert(
+            await qr.evaluate(
+              (img) =>
+                img.naturalWidth === 4 * img.clientWidth && img.clientWidth === img.clientHeight,
+            ),
+            'QR scaling at ' + width,
+          )
           const chat = page.locator('header a[href^="https://wa.me/"]')
           const box = await chat.boundingBox()
           assert(

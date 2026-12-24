@@ -41,10 +41,13 @@ export default async function Home({ params }: Route) {
     h = lang === 'hi',
     base = '/' + lang
   const sample = base + '/store/sample'
-  const qr = await QR.toDataURL(origin + sample, {
-    margin: 4,
-    width: 350,
-    errorCorrectionLevel: 'M',
+  const target = origin + sample
+  const margin = 4
+  // Give every QR square two whole CSS pixels, including when the public URL changes.
+  const qrSize = (QR.create(target).modules.size + 2 * margin) * 2
+  const qr = await QR.toDataURL(target, {
+    margin,
+    scale: 8,
     color: { dark: '#061225', light: '#f8fbff' },
   })
   const price = '₹' + plans.Basic.price.toLocaleString('en-IN')
@@ -216,7 +219,7 @@ export default async function Home({ params }: Route) {
               />
             </picture>
             <span className="sampleSign">
-              <Image src={qr} alt="" width={90} height={90} unoptimized loading="eager" />
+              <Image src={qr} alt="" width={qrSize} height={qrSize} unoptimized loading="eager" />
               <span>
                 {h ? 'नमूना दुकान' : 'Sample shop'}{' '}
                 <small>
