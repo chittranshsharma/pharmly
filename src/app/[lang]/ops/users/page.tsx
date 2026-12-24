@@ -1,3 +1,4 @@
+import { revision } from '@/lib/admin-plan'
 import { notFound } from 'next/navigation'
 import Link from 'next/link'
 import { ArrowLeft } from 'lucide-react'
@@ -30,6 +31,9 @@ export default async function Users({ params }: { params: Promise<{ lang: string
       return {
         ...base,
         store: {
+          version: revision(shop),
+          disabled: role === 'owner' ? !!shop.disabled : !!shop.staffAccess?.[id]?.disabled,
+          ownerPaused: !!shop.disabled,
           name: p.name,
           district: p.district,
           address: p.address,
@@ -83,6 +87,9 @@ export type UserRow = {
   role: Account['role']
   joined: number
   store: null | {
+    version: string
+    disabled: boolean
+    ownerPaused: boolean
     name: string
     district: string
     address: string

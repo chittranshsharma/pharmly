@@ -56,7 +56,14 @@ export async function sendCode(mobile: string, lang: Lang, code: string) {
   await whatsapp(mobile, lang, 'otp', code)
 }
 export function due(shop: Shop, kind: Kind, now: number) {
-  if (shop.tier === 'Basic' || !shop.reminders || shop.held || shop.closed || shop.until <= now)
+  if (
+    shop.tier === 'Basic' ||
+    !shop.reminders ||
+    shop.held ||
+    shop.disabled ||
+    shop.closed ||
+    shop.until <= now
+  )
     return false
   return kind === 'stock'
     ? shop.checked > 0 && now - shop.checked >= 7 * day
@@ -71,7 +78,16 @@ async function email(recipient: string, lang: Lang, kind: Kind) {
     SMTP_FROM: from,
   } = process.env
   const port = Number(SMTP_PORT)
-  if (local || !host || !user || !pass || !from || !Number.isInteger(port) || port <= 0 || port > 65535)
+  if (
+    local ||
+    !host ||
+    !user ||
+    !pass ||
+    !from ||
+    !Number.isInteger(port) ||
+    port <= 0 ||
+    port > 65535
+  )
     throw Error('SMTP disabled')
   const transport = createTransport({
     host,
@@ -165,7 +181,7 @@ export async function sendReminders(
 ) {
   const summary = { accepted: 0, failed: 0, simulated: 0, cancelled: 0 }
   for (const { value: shop } of await list<Shop>('shop:')) {
-    if (!shop.reminders || shop.closed) continue
+    if (!shop.reminders || shop.disabled || shop.closed) continue
     const owner = await findOwner(shop.id)
     if (!owner) continue
     const channels: Channel[] = ['whatsapp']

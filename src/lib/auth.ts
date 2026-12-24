@@ -14,7 +14,13 @@ type Member = {
   generation: string
   consent: { at: number; version: string; lang: Lang }
 }
-type Session = { mobile: string; generation: string; until: number; shopId: string }
+type Session = {
+  access?: string
+  mobile: string
+  generation: string
+  until: number
+  shopId: string
+}
 type Draft = { name: string; email: string; hash: string; lang: Lang }
 type Pending = ReturnType<typeof challenge> & { draft?: Draft }
 type Seat = { mobile: string; accepted: boolean }
@@ -36,7 +42,11 @@ export async function assertOrigin() {
   const origin = h.get('origin')
   if (!origin) throw Error('Missing origin')
   const url = new URL(origin)
-  if (local && ['localhost', '127.0.0.1', '[::1]'].includes(url.hostname) && url.host === h.get('host'))
+  if (
+    local &&
+    ['localhost', '127.0.0.1', '[::1]'].includes(url.hostname) &&
+    url.host === h.get('host')
+  )
     return
   if (
     !local &&
@@ -62,10 +72,13 @@ async function createSession(m: Member, remember: boolean) {
   const old = jar.get(cookie())?.value
   if (old) await remove('session:' + digest(old))
   const token = randomBytes(32).toString('hex')
+  const shop = m.profile.role === 'ops' ? null : await getShop(m.profile.shopId)
+  const access = shop ? accessKey(shop, m.profile.id) : undefined
   const age = remember ? 30 * 86400 : 12 * 3600
   await write('session:' + digest(token), {
     mobile: m.profile.mobile,
     generation: m.generation,
+    access,
     until: Date.now() + age * 1000,
     shopId: m.profile.shopId,
   })
@@ -77,10 +90,14 @@ async function createSession(m: Member, remember: boolean) {
     ...(remember ? { maxAge: age } : {}),
   })
 }
-async function authorized(account: Account) {
+function accessKey(shop: Awaited<ReturnType<typeof getShop>>, id: string) {
+  return (shop.accessVersion || 0) + '/' + (shop.staffAccess?.[id]?.version || 0)
+}
+async function authorized(account: Account, session?: Session) {
   if (account.role === 'ops') return operator(account.mobile)
   const shop = await getShop(account.shopId)
-  if (shop.closed) return false
+  if (shop.closed || shop.disabled || shop.staffAccess?.[account.id]?.disabled) return false
+  if (session && (session.access || '0/0') !== accessKey(shop, account.id)) return false
   if (account.role === 'owner') return true
   return (
     shop.tier === 'Premium' &&
@@ -98,7 +115,7 @@ export async function current(): Promise<Account | null> {
     !member ||
     !liveSession(session, member.generation) ||
     session.shopId !== member.profile.shopId ||
-    !(await authorized(member.profile))
+    !(await authorized(member.profile, session))
   )
     return null
   return member.profile
@@ -126,7 +143,9 @@ export async function ownerFor(shopId: string) {
   const mobile = await read<string>('owner:' + shopId)
   if (!mobile) return null
   const member = await read<Member>(userKey(mobile))
-  return member?.profile.role === 'owner' && member.profile.shopId === shopId ? member.profile : null
+  return member?.profile.role === 'owner' && member.profile.shopId === shopId
+    ? member.profile
+    : null
 }
 const roster = async (shopId: string) => (await read<Seat[]>('team:' + shopId)) || []
 export async function staff(owner: Account) {
@@ -225,7 +244,8 @@ export async function authenticate(
     if (!mobile)
       return fail(t('Enter a 10-digit Indian mobile number.', '10 अंकों का भारतीय मोबाइल नंबर लिखें।'))
     const h = await headers()
-    const ip = h.get('x-real-ip') || h.get('x-forwarded-for')?.split(',').at(-1)?.trim() || 'unknown'
+    const ip =
+      h.get('x-real-ip') || h.get('x-forwarded-for')?.split(',').at(-1)?.trim() || 'unknown'
     const limited = t(
       'Too many attempts. Wait a few minutes before trying again.',
       'बहुत ज़्यादा प्रयास हुए। कुछ मिनट बाद फिर कोशिश करें।',
@@ -240,7 +260,12 @@ export async function authenticate(
     if (mode === 'login') {
       const member = await read<Member>(userKey(mobile))
       const match = await bcrypt.compare(password.slice(0, 72), member?.hash || dummy)
-      if (!match || !member || Buffer.byteLength(password) > 72 || !(await authorized(member.profile)))
+      if (
+        !match ||
+        !member ||
+        Buffer.byteLength(password) > 72 ||
+        !(await authorized(member.profile))
+      )
         return fail(
           t(
             'Check your mobile number and password or recover access.',

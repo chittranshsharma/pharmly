@@ -2,6 +2,7 @@
 import { useState } from 'react'
 import { Phone, ChevronDown } from 'lucide-react'
 import type { UserRow } from './page'
+import Manage from './Manage'
 import s from './users.module.css'
 
 export default function Directory({ rows, lang }: { rows: UserRow[]; lang: string }) {
@@ -124,6 +125,17 @@ export default function Directory({ rows, lang }: { rows: UserRow[]; lang: strin
               {p ? (
                 <>
                   <strong>{p.name || t('Pharmacy not added', 'दुकान नहीं जोड़ी गई')}</strong>
+                  <p>
+                    <b>
+                      {p.closed
+                        ? labels.closed
+                        : p.disabled
+                          ? t('Deactivated', 'खाता बंद')
+                          : p.ownerPaused
+                            ? t('Owner deactivated', 'मालिक का खाता बंद')
+                            : t('Active account', 'खाता चालू')}
+                    </b>
+                  </p>
                   <p>{[p.district, labels[p.state]].filter(Boolean).join(' · ')}</p>
                   <div className={s.plan} data-ended={p.expired || p.closed}>
                     <b>
@@ -171,6 +183,7 @@ export default function Directory({ rows, lang }: { rows: UserRow[]; lang: strin
                   </a>
                 )}
               </details>
+              {p && !p.closed && u.role !== 'ops' && <Manage user={u} lang={lang} />}
             </article>
           )
         })}

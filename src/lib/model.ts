@@ -32,6 +32,18 @@ export type Profile = {
   hospital: boolean
 }
 export type Shop = {
+  disabled?: boolean
+  adminVersion?: number
+  accessVersion?: number
+  staffAccess?: Record<string, { disabled: boolean; version: number }>
+  adminHistory?: {
+    actor: string
+    target: string
+    at: number
+    action: string
+    before: string
+    after: string
+  }[]
   id: string
   slug: string
   profile: Profile
@@ -100,6 +112,7 @@ export type Account = {
 }
 export function status(s: Shop, now = Date.now()) {
   if (
+    s.disabled ||
     s.closed ||
     s.held ||
     s.profile.licences.some((l) => l.expiry && Date.parse(l.expiry + 'T23:59:59+05:30') < now)

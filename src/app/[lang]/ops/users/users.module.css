@@ -62,3 +62,19 @@
     grid-template-columns: minmax(0, 1fr);
   }
 }
+
+.manage summary {
+  color: var(--blue);
+}
+.manage select {
+  width: 100%;
+}
+.manage form {
+  gap: 14px;
+}
+.manage form button {
+  width: 100%;
+}
+.manage [role='alert'] {
+  color: #a3260f;
+}
