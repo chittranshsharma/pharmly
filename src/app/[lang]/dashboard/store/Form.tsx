@@ -1,0 +1,227 @@
+'use client'
+import { useActionState, useState, type ChangeEvent } from 'react'
+import type { Profile } from '@/lib/model'
+import { districts } from '@/lib/districts'
+import { saveProfile } from './actions'
+export default function Form({
+  expected,
+  lang,
+  slug,
+  profile: p,
+  paid,
+  live,
+  suggestion,
+}: {
+  expected: string
+  lang: string
+  slug: string
+  profile: Profile
+  paid: boolean
+  live: boolean
+  suggestion?: boolean
+}) {
+  const t = (a: string, b: string) => (lang === 'hi' ? b : a)
+  const [processing, setProcessing] = useState(0)
+  async function compress(e: ChangeEvent<HTMLInputElement>) {
+    const input = e.currentTarget
+    const file = input.files?.[0]
+    input.setCustomValidity('')
+    if (!file || file.size <= 1800000) return
+    setProcessing((n) => n + 1)
+    try {
+      if (file.size > 5000000 || !['image/jpeg', 'image/png'].includes(file.type)) throw Error()
+      const bitmap = await createImageBitmap(file, { resizeWidth: 600, resizeQuality: 'high' })
+      if (bitmap.height > 3000) {
+        bitmap.close()
+        throw Error()
+      }
+      const canvas = document.createElement('canvas')
+      canvas.width = bitmap.width
+      canvas.height = bitmap.height
+      canvas.getContext('2d')!.drawImage(bitmap, 0, 0)
+      bitmap.close()
+      const blob = await new Promise<Blob | null>((r) => canvas.toBlob(r, 'image/jpeg', 0.9))
+      if (!blob || blob.size > 1800000) throw Error()
+      if (input.files?.[0] !== file) return
+      const dt = new DataTransfer()
+      dt.items.add(new File([blob], 'profile.jpg', { type: 'image/jpeg' }))
+      input.files = dt.files
+    } catch {
+      if (input.files?.[0] === file) {
+        input.setCustomValidity(
+          t('Choose a smaller JPG or PNG, up to 5 MB.', 'छोटी JPG या PNG फ़ाइल चुनें।'),
+        )
+        input.reportValidity()
+      }
+    } finally {
+      setProcessing((n) => n - 1)
+    }
+  }
+  const [rows, set] = useState(p.licences.map((l, i) => ({ ...l, key: String(i) })))
+  const [result, action, busy] = useActionState<{ error?: string; saved?: boolean }, FormData>(
+    saveProfile.bind(null, lang, expected),
+    {},
+  )
+  const field = (key: keyof Profile, label: string, required = true, type = 'text') => (
+    <label className="field">
+      {label}
+      <input
+        name={key}
+        type={type}
+        defaultValue={String(p[key])}
+        required={required}
+        maxLength={type === 'tel' ? 10 : 160}
+        pattern={type === 'tel' ? '[6-9][0-9]{9}' : undefined}
+      />
+    </label>
+  )
+  return (
+    <form className="stack" action={action} key={JSON.stringify(result)}>
+      <section className="panel stack">
+        <h2>{t('Pharmacy profile', 'दुकान की जानकारी')}</h2>
+        <div className="grid2">
+          {field('name', t('Pharmacy name', 'दुकान का नाम'))}
+          <label className="field">
+            {t('Permanent store address', 'स्थायी वेबसाइट पता')}
+            <input
+              name="slug"
+              required
+              pattern="[a-z0-9][a-z0-9\-]{2,39}"
+              placeholder="your-pharmacy"
+              defaultValue={slug}
+              readOnly={!!slug}
+            />
+            <small className="muted">
+              /{lang}/store/{slug || 'your-pharmacy'}
+            </small>
+          </label>
+          {field('phone', t('Public phone (10 digits)', 'सार्वजनिक फ़ोन (10 अंक)'), true, 'tel')}
+          <label className="field">
+            {t('District', 'ज़िला')}
+            <select name="district" defaultValue={p.district} required>
+              <option value="">{t('Select district', 'ज़िला चुनें')}</option>
+              {districts.map((v) => (
+                <option key={v}>{v}</option>
+              ))}
+            </select>
+          </label>
+          {field('address', t('Licensed premises address', 'लाइसेंस पर दर्ज पता'))}
+          {field('holder', t('Licence holder', 'लाइसेंस धारक'))}
+          {paid && field('whatsapp', t('Public WhatsApp (optional)', 'WhatsApp (वैकल्पिक)'), false, 'tel')}
+          {paid && (
+            <label className="field">
+              {t('Store logo (optional)', 'लोगो (वैकल्पिक)')}
+              <input type="file" name="logo" onChange={compress} accept="image/jpeg,image/png" />
+            </label>
+          )}
+        </div>
+        {suggestion !== undefined && (
+          <p className="notice">
+            {t('WhatsApp selection for review', 'WhatsApp चयन')} —{' '}
+            {suggestion ? t('Hospital', 'अस्पताल') : t('Retail', 'रिटेल')}
+          </p>
+        )}
+        <label>
+          <input name="hospital" type="checkbox" defaultChecked={p.hospital} />{' '}
+          {t(
+            'Hospital pharmacy. Display purchase and selling prices publicly when both are available.',
+            'अस्पताल की फ़ार्मेसी। दोनों कीमतें मौजूद होने पर खरीद और बिक्री मूल्य सार्वजनिक करें।',
+          )}
+        </label>
+      </section>
+      <section className="panel stack">
+        <h2>{t('Drug licences', 'दवा लाइसेंस')}</h2>
+        {rows.map((row, i) => (
+          <div className="row" key={row.key}>
+            <label className="field" style={{ width: 105 }}>
+              {t('Form', 'फ़ॉर्म')}
+              <input name="form" required defaultValue={row.form} />
+            </label>
+            <label className="field" style={{ flex: '1 1 175px' }}>
+              {t('Licence number', 'लाइसेंस नंबर')}
+              <input name="number" required defaultValue={row.number} />
+            </label>
+            <label className="field">
+              {t('Valid until', 'मान्य तिथि')}
+              <input name="expiry" type="date" required defaultValue={row.expiry} />
+            </label>
+            {i > 0 && (
+              <button
+                className="btn secondary"
+                type="button"
+                onClick={() => set(rows.filter((x) => x.key !== row.key))}
+              >
+                {t('Remove', 'हटाएँ')}
+              </button>
+            )}
+          </div>
+        ))}
+        {rows.length < 12 && (
+          <button
+            className="btn secondary"
+            type="button"
+            onClick={() =>
+              set([...rows, { key: crypto.randomUUID(), form: '', number: '', expiry: '' }])
+            }
+          >
+            + {t('Add licence', 'लाइसेंस जोड़ें')}
+          </button>
+        )}
+      </section>
+      <section className="panel stack">
+        <h2>{t('Registered pharmacist', 'पंजीकृत फ़ार्मासिस्ट')}</h2>
+        <div className="grid2">
+          {field('pharmacist', t('Pharmacist name', 'फ़ार्मासिस्ट का नाम'))}
+          {field('registration', t('Registration number', 'रजिस्ट्रेशन नंबर'))}
+          {field('council', t('Pharmacy council', 'फ़ार्मेसी काउंसिल'))}
+          {field('qualification', t('Qualification (optional)', 'योग्यता (वैकल्पिक)'), false)}
+          <label className="field">
+            {t('Portrait (JPG or PNG, 5 MB max)', 'फ़ोटो (JPG या PNG, 5 MB)')}
+            <input
+              name="photo"
+              type="file"
+              onChange={compress}
+              accept="image/jpeg,image/png"
+              required={!p.photo}
+            />
+            {p.photo && (
+              <small>{t('Leave blank to keep current photo', 'वर्तमान फ़ोटो रखने के लिए खाली छोड़ें')}</small>
+            )}
+          </label>
+        </div>
+        <label>
+          <input required type="checkbox" name="consent" />{' '}
+          {t(
+            'I am authorised to publish these details and the pharmacist’s photo.',
+            'मुझे इन विवरणों और फ़ोटो को प्रकाशित करने की अनुमति है।',
+          )}
+        </label>
+        {live && (
+          <label className="notice">
+            <input type="checkbox" required />{' '}
+            {t(
+              'I understand that saving will pause my public site until review and republication.',
+              'मैं समझता हूँ कि बदलाव के बाद समीक्षा और दोबारा प्रकाशन तक साइट बंद रहेगी।',
+            )}
+          </label>
+        )}
+        {result.error && (
+          <p role="alert" className="error">
+            {result.error}
+          </p>
+        )}
+        {result.saved && (
+          <p className="notice" role="status">
+            {t(
+              'Details saved. Check publication status at the top.',
+              'विवरण सहेजे गए। प्रकाशन की स्थिति ऊपर देखें।',
+            )}
+          </p>
+        )}
+        <button className="btn" disabled={busy || processing > 0}>
+          {busy ? t('Saving…', 'सहेज रहे हैं…') : t('Save store details', 'विवरण सहेजें')}
+        </button>
+      </section>
+    </form>
+  )
+}

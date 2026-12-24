@@ -1,0 +1,146 @@
+.main {
+  min-height: 100svh;
+  background: var(--paper);
+  padding: clamp(16px, 3vw, 36px) 16px 52px;
+}
+.main > header {
+  max-width: 1140px;
+  margin: auto;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.card {
+  background: white;
+  border: 1px solid var(--line);
+  margin: clamp(24px, 6vh, 68px) auto 0;
+  max-width: 540px;
+  border-radius: 22px;
+  box-shadow: 0 15px 46px rgb(10 33 64 / 5%);
+  padding: clamp(18px, 5vw, 38px);
+}
+.card form,
+.card {
+  display: flex;
+  flex-direction: column;
+  gap: 17px;
+}
+.heading h1 {
+  margin: 0;
+  font-size: clamp(1.7rem, 6vw, 2.1rem);
+  letter-spacing: -0.03em;
+  line-height: 1.35;
+}
+.heading p {
+  margin: 6px 0 0;
+}
+.card a {
+  color: var(--blue);
+  font-weight: 700;
+  text-decoration: underline;
+  text-underline-offset: 0.22em;
+}
+.card input:not([type='checkbox']) {
+  display: block;
+  width: 100%;
+  min-width: 0;
+  margin: 0;
+}
+.card footer {
+  text-align: center;
+  font-size: 0.92rem;
+  padding-top: 4px;
+}
+.card form > button {
+  width: 100%;
+  min-height: 50px;
+}
+.pair {
+  display: grid;
+  gap: 12px;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.links {
+  display: flex;
+  gap: 10px;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  font-size: 0.91rem;
+}
+.check {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  font-size: 0.9rem;
+  line-height: 1.6;
+}
+.check input[type='checkbox'] {
+  margin: 3px 0 0;
+  min-width: 18px;
+  min-height: 18px;
+  width: 18px;
+  height: 18px;
+  accent-color: var(--blue);
+}
+.phone,
+.password {
+  position: relative;
+  display: block;
+  font-weight: 500;
+}
+.card .phone input:not([type='checkbox']) {
+  padding-left: 60px;
+}
+.phone span {
+  position: absolute;
+  inset: 0 auto 0 14px;
+  margin: auto;
+  display: flex;
+  align-items: center;
+  font-weight: 700;
+}
+.password button {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  right: 0;
+  width: 44px;
+  display: grid;
+  place-items: center;
+  background: none;
+  color: var(--muted);
+  border: 0;
+  cursor: pointer;
+}
+.card .password input:not([type='checkbox']) {
+  padding-right: 40px;
+}
+.test {
+  padding: 11px 14px;
+  border-radius: 10px;
+  background: #edf4ff;
+  color: #214677;
+  font-size: 0.87rem;
+  line-height: 1.55;
+  margin: 0;
+}
+.test strong {
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.15em;
+  font-size: 1.15rem;
+}
+.otp {
+  font-size: 1.25rem;
+  letter-spacing: 0.4em;
+  text-align: center;
+}
+@media (max-width: 550px) {
+  .pair {
+    grid-template-columns: 1fr;
+  }
+  .card {
+    border-radius: 16px;
+  }
+}

@@ -1,0 +1,15 @@
+node_modules/
+.next/
+.env*
+!.env.example
+.data/
+.superpowers/
+*.log
+*.tsbuildinfo
+next-env.d.ts
+coverage/
+test-results/
+playwright-report/
+.vercel/
+*.sqlite*
+.DS_Store

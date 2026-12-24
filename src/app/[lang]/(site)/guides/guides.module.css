@@ -1,0 +1,162 @@
+.search span {
+  display: flex;
+  align-items: center;
+  position: relative;
+}
+.search span svg {
+  position: absolute;
+  left: 15px;
+  color: var(--muted);
+}
+.search span input[type='search'] {
+  padding-left: 46px;
+  min-height: 51px;
+}
+.result,
+.actions {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.result button {
+  font-weight: 700;
+  color: var(--blue);
+  min-height: 44px;
+}
+.links {
+  padding: 0;
+  list-style: none;
+  border-top: 1px solid var(--line);
+}
+.links a {
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+  padding-block: 23px;
+  border-bottom: 1px solid var(--line);
+}
+.links a:hover h2 {
+  color: var(--blue);
+}
+.links a h2 {
+  margin: 0 0 8px;
+  color: var(--ink);
+  font-size: 1.25rem;
+}
+.links li p {
+  font-weight: 500;
+  font-size: 0.965rem;
+  line-height: 1.7;
+}
+.steps {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  counter-reset: step;
+}
+.steps li {
+  position: relative;
+  counter-increment: step;
+  padding: 20px 0 20px 54px;
+  border-bottom: 1px solid var(--line);
+}
+.steps li:before {
+  content: counter(step, decimal-leading-zero);
+  position: absolute;
+  left: 0;
+  color: var(--blue);
+  font-weight: 750;
+  font-size: 0.91rem;
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  background: #edf3ff;
+  border-radius: 9px;
+}
+.steps li h2 {
+  margin: 0 0 10px;
+  font-size: 1.23rem;
+}
+.steps li:last-child {
+  border-bottom: 0;
+}
+.note {
+  background: #f2f6fc;
+  border-left: 3px solid var(--blue);
+  padding: 20px 24px;
+}
+.note p {
+  margin-top: 0.45em;
+}
+.actions a {
+  min-height: 44px;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+@media (max-width: 500px) {
+  .steps li {
+    padding-left: 0;
+  }
+  .steps li h2 {
+    padding-left: 46px;
+    min-height: 36px;
+    display: flex;
+    align-items: center;
+  }
+  .steps li:before {
+    top: 20px;
+  }
+}
+@media print {
+  .guide.guide {
+    width: 100%;
+    padding: 0;
+    display: block;
+    max-width: none;
+    font-size: 11pt;
+  }
+  .guide header {
+    margin: 0 0 12pt;
+    break-inside: avoid;
+  }
+  .guide.guide h1 {
+    font-size: 21pt;
+    margin: 6pt 0;
+  }
+  .guide.guide h2 {
+    font-size: 13pt;
+    padding: 0;
+    margin: 0 0 5pt;
+    min-height: 0;
+  }
+  .guide.guide p {
+    font-size: 11pt;
+    line-height: 1.5;
+    color: black;
+  }
+  .steps li,
+  .links li,
+  .note {
+    break-inside: avoid;
+  }
+  .steps li {
+    padding: 8pt 0 8pt 28pt;
+  }
+  .steps li:before {
+    top: 8pt;
+    width: 23pt;
+    height: auto;
+    background: none;
+    color: black;
+  }
+  .note {
+    padding: 6pt 10pt;
+    margin-top: 8pt;
+    background: none;
+    border-color: black;
+  }
+}

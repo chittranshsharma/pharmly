@@ -1,0 +1,116 @@
+.poster {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 18px;
+  background: white;
+  text-align: center;
+  width: 100%;
+  max-width: 670px;
+  align-self: center;
+  overflow-wrap: anywhere;
+  border: 1px solid #c4cfdf;
+  border-radius: 16px;
+  overflow: hidden;
+  color: #0a2140;
+}
+.poster header {
+  color: #fff;
+  background: #154ce5;
+  width: 100%;
+  padding: 28px 16px;
+}
+.poster h2 {
+  font-size: clamp(1.45rem, 3vw, 2.6rem);
+  font-weight: 800;
+}
+.poster header p {
+  margin-top: 10px;
+}
+.poster small {
+  display: block;
+  margin-bottom: 8px;
+  letter-spacing: 0.04em;
+  font-weight: 700;
+}
+.poster h3 {
+  font-size: clamp(1.25rem, 2vw, 1.8rem);
+  padding-inline: 16px;
+  margin-top: 8px;
+}
+.frame {
+  border: 3px solid #154ce5;
+  width: min(78%, 340px);
+  border-radius: 15px;
+  overflow: hidden;
+}
+.frame img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+.poster strong {
+  max-width: 100%;
+  padding-inline: 16px;
+  font-size: 1.04rem;
+}
+.poster aside {
+  padding: 18px 16px 24px;
+  width: 100%;
+  font-size: 0.92rem;
+  border-top: 1px solid #c4cfdf;
+}
+.poster b {
+  display: block;
+  font-size: 1.14rem;
+  margin-bottom: 5px;
+}
+.poster aside span {
+  display: inline-block;
+  margin-inline: 6px;
+  max-width: 100%;
+}
+@media print {
+  @page {
+    size: A4 portrait;
+    margin: 10mm;
+  }
+  .poster {
+    align-self: center;
+    width: 100%;
+    max-width: 188mm;
+    margin: 0 auto;
+    gap: 4mm;
+    border-radius: 0;
+    border: 0;
+    break-inside: avoid;
+    overflow: visible;
+    print-color-adjust: exact;
+  }
+  .poster header {
+    padding: 5mm 0;
+    border-bottom: 3px solid #154ce5;
+    background: white;
+    color: #0a2140;
+  }
+  .poster h2 {
+    font-size: 23pt;
+  }
+  .poster header p {
+    font-size: 11pt;
+  }
+  .poster h3 {
+    font-size: 17pt;
+    margin: 0;
+  }
+  .frame {
+    width: 94mm;
+  }
+  .poster strong {
+    font-size: 12pt;
+  }
+  .poster aside {
+    padding: 3mm;
+    font-size: 10pt;
+  }
+}

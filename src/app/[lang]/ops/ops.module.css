@@ -1,0 +1,40 @@
+.main {
+  min-height: 100svh;
+  background: var(--paper);
+  padding: 26px 16px 70px;
+  overflow-wrap: anywhere;
+}
+.main > div {
+  max-width: 1140px;
+  margin: auto;
+}
+.main header {
+  padding-bottom: 24px;
+  border-bottom: 1px solid var(--line);
+}
+.main header > a:first-child {
+  margin-right: auto;
+}
+.main h2 {
+  margin-top: 22px;
+}
+.main nav a {
+  color: var(--blue);
+  padding: 10px 0;
+  margin-right: 16px;
+  font-weight: 700;
+}
+.main summary {
+  font-weight: 700;
+  cursor: pointer;
+}
+.main details[open] summary {
+  margin-bottom: 20px;
+}
+.main article {
+  align-self: start;
+  width: 100%;
+}
+.main label {
+  font-size: 0.95rem;
+}
