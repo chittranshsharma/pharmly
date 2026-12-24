@@ -93,7 +93,7 @@ export default async function Page({
   function shopControl(shop: Shop) {
     const p = shop.profile
     return (
-      <article key={shop.id} className="panel stack">
+      <article id={'shop-'+shop.id} key={shop.id} className="panel stack">
         <div>
           <h3>{p.name || shop.slug}</h3>
           <p className="muted">
@@ -183,6 +183,7 @@ export default async function Page({
           </p>
         )}
         <nav className="row">
+          <a href={path + '/users'}>{t('Registered users', 'पंजीकृत उपयोगकर्ता')}</a>
           <a href="#inbox">
             {t('Requests', 'अनुरोध')} ({inbox.length})
           </a>
