@@ -1,3 +1,4 @@
+import Enquiry from '@/components/Enquiry'
 import { Brand, Language } from '@/components/Brand'
 import { authenticate, type SignState } from '@/lib/auth'
 import { local } from '@/lib/shops'
@@ -24,6 +25,10 @@ export default function AuthPage({
         <Language lang={lang} />
       </header>
       <SignForm lang={lang} mode={mode} submit={submit} local={local} />
+      <div className={styles.help}>
+        <strong>{lang === 'hi' ? 'मदद चाहिए?' : 'Need help?'}</strong>
+        <Enquiry hi={lang === 'hi'} />
+      </div>
     </main>
   )
 }

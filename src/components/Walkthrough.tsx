@@ -7,21 +7,24 @@ export default function Walkthrough({ lang }: { lang: string }) {
   const [s, set] = useState(0)
   const copy = h
     ? [
-        ['अपनी फ़ाइल चुनें', 'Marg से स्टॉक रिपोर्ट निकालें या Excel और CSV की फ़ाइल चुनें।'],
+        [
+          'दवाओं की सूची डालें',
+          'एक-एक करके दवा जोड़ें या Marg या Excel से सूची डालें। यहाँ चार दवाओं का उदाहरण देखें।',
+        ],
         ['बदलाव देखें', 'मात्रा जाँचें और सूची से हटने वाली दवाओं की पुष्टि करें।'],
         ['सूची प्रकाशित करें', 'आपके उसी QR पर ग्राहक नई सूची देख सकते हैं।'],
       ]
     : [
         [
-          'Start with your stock file',
-          'Use a Marg export, an Excel sheet or a CSV. We’ll suggest which columns match your medicines.',
+          'Add your medicines',
+          'Add one medicine at a time or upload your list from Marg or Excel. Try the example here with four medicines.',
         ],
         [
           'Check what changed',
-          'Spot missing rows and changes in availability before replacing the list. You decide when it goes live.',
+          'Check what came in and what ran out. If a medicine is missing from the new file, check before you remove it.',
         ],
         [
-          'Share one link',
+          'Share your website',
           'Your counter QR stays the same. Customers see the new list, the update date and how to reach you.',
         ],
       ]
@@ -30,7 +33,7 @@ export default function Walkthrough({ lang }: { lang: string }) {
       <div className="wrap block split">
         <div>
           <p className="eyebrow">{h ? 'कैसे काम करता है' : 'How it works'}</p>
-          <h2>{h ? 'फ़ाइल से फ़ोन तक।' : 'From spreadsheet to shopfront.'}</h2>
+          <h2>{h ? 'दवाओं की सूची कैसे डालें?' : 'How do I update my medicine list?'}</h2>
           <div className="steps">
             {copy.map(([title, body], i) => (
               <button key={i} aria-pressed={i === s} onClick={() => set(i)}>
@@ -42,38 +45,49 @@ export default function Walkthrough({ lang }: { lang: string }) {
               </button>
             ))}
           </div>
+          <Link className="walkLink" href={'/' + lang + '/guides/stock-import'}>
+            {h ? 'फ़ाइल डालना सीखें' : 'See how to upload a file'} <ArrowRight size={18} />
+          </Link>
         </div>
         <div className="mini">
           <div className="row">
             <FileSpreadsheet color="#157654" size={22} />
             <b>stock.xlsx</b>
-            <small>{h ? 'उदाहरण' : 'Interactive sample'}</small>
+            <small>{h ? 'उदाहरण' : 'Try it here'}</small>
           </div>
-          <div className="minitable" key={s}>
-            <div>
-              <span>{h ? 'दवा' : 'Medicine'}</span>
-              <span>
-                {[h ? 'मात्रा' : 'Quantity', h ? 'बदलाव' : 'Change', h ? 'उपलब्धता' : 'Availability'][s]}
-              </span>
-            </div>
-            {['ORS powder', 'Saline spray', 'Paracetamol 500 mg', 'Vitamin C'].map((v, i) => (
-              <div key={i}>
-                <span>{v}</span>
-                <b>
-                  {s === 0
-                    ? [14, 6, 0, 24][i]
-                    : s === 1
-                      ? ['12 → 14', '0 → 6', '8 → 0', '+ 24'][i]
-                      : i === 2
-                        ? h
-                          ? 'खत्म'
-                          : 'Out of stock'
-                        : h
-                          ? 'उपलब्ध'
-                          : 'In stock'}
-                </b>
+          <div aria-live="polite">
+            <div className="minitable" key={s}>
+              <div>
+                <span>{h ? 'दवा' : 'Medicine'}</span>
+                <span>
+                  {
+                    [
+                      h ? 'मात्रा' : 'Quantity',
+                      h ? 'बदलाव' : 'Change',
+                      h ? 'उपलब्धता' : 'Availability',
+                    ][s]
+                  }
+                </span>
               </div>
-            ))}
+              {['ORS powder', 'Saline spray', 'Paracetamol 500 mg', 'Vitamin C'].map((v, i) => (
+                <div key={i}>
+                  <span>{v}</span>
+                  <b>
+                    {s === 0
+                      ? [14, 6, 0, 24][i]
+                      : s === 1
+                        ? ['12 → 14', '0 → 6', '8 → 0', '+ 24'][i]
+                        : i === 2
+                          ? h
+                            ? 'खत्म'
+                            : 'Out of stock'
+                          : h
+                            ? 'उपलब्ध'
+                            : 'In stock'}
+                  </b>
+                </div>
+              ))}
+            </div>
           </div>
           {s < 2 ? (
             <button className="btn" onClick={() => set(s + 1)}>
@@ -83,7 +97,7 @@ export default function Walkthrough({ lang }: { lang: string }) {
                   : 'Review changes'
                 : h
                   ? 'उदाहरण अपडेट करें'
-                  : 'Apply sample update'}
+                  : 'See what customers see'}
               <ArrowRight size={17} />
             </button>
           ) : (
@@ -92,7 +106,7 @@ export default function Walkthrough({ lang }: { lang: string }) {
                 {h ? 'डेमो खोलें' : 'View sample list'}
                 <ArrowRight size={17} />
               </Link>
-              <button onClick={() => set(0)} aria-label="Reset">
+              <button onClick={() => set(0)} aria-label={h ? 'फिर से देखें' : 'Reset example'}>
                 <RotateCcw />
               </button>
             </div>

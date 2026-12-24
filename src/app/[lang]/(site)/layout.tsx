@@ -1,3 +1,4 @@
+import Enquiry, { Call } from '@/components/Enquiry'
 import Navigation from '@/components/Navigation'
 import { Brand } from '@/components/Brand'
 import Link from 'next/link'
@@ -11,15 +12,16 @@ export default async function Site({ params, children }: Route & { children: Rea
       <a className="skip" href="#content">
         {h ? 'सीधे सामग्री पर' : 'Skip to content'}
       </a>
-      <Navigation lang={lang} />
+      <Navigation lang={lang} contact={<Enquiry hi={h} fixed />} />
       <main id="content">{children}</main>
       <footer className="foot no-print">
         <div className="wrap">
           <div>
             <Brand lang={lang} />
             <p>{h ? 'Sunniva AI का उत्पाद' : 'A product of Sunniva AI'}</p>
+            <Call hi={h} />
           </div>
-          <nav>
+          <nav aria-label={h ? 'अन्य पेज' : 'Footer'}>
             {[
               ['about', h ? 'हमारे बारे में' : 'About'],
               ['store/sample', h ? 'डेमो' : 'Sample store'],

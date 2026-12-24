@@ -32,6 +32,7 @@
 
 
 ## Approved product decisions
+- Write the next action in plain language for first-time phone users. Keep the Hindi switch, tap-to-call and WhatsApp enquiry visible. Use the approved public Pharmly enquiry number only for the service, never as a fallback contact on customer stores. Use the shop’s own approved number there.
 - Pharmly by Sunniva AI. Dark marketing site, light owner workspace and mobile-first shop. English with selective Hinglish on sales pages. Provide a Hindi route for each experience.
 - One Vercel project with /en/store/<slug> and /hi/store/<slug>. No custom domain or subdomain required. No live deployment without approval.
 - Seven days of Standard following successful verification. No trial card or automatic charge. Basic ₹1,499, Standard ₹2,999 and Premium ₹4,999 per year. Use plans from src/lib/model.ts. Enforce quotas on the server and never truncate stock silently.

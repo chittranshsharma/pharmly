@@ -1,5 +1,6 @@
 'use client'
-import { useActionState, useState, type ChangeEvent } from 'react'
+import Link from 'next/link'
+import { startTransition, useActionState, useState, type ChangeEvent } from 'react'
 import type { Profile } from '@/lib/model'
 import { districts } from '@/lib/districts'
 import { saveProfile } from './actions'
@@ -21,6 +22,8 @@ export default function Form({
   suggestion?: boolean
 }) {
   const t = (a: string, b: string) => (lang === 'hi' ? b : a)
+  const [shortName, setShortName] = useState(slug)
+  const [edited, setEdited] = useState(Boolean(slug))
   const [processing, setProcessing] = useState(0)
   async function compress(e: ChangeEvent<HTMLInputElement>) {
     const input = e.currentTarget
@@ -69,6 +72,27 @@ export default function Form({
         name={key}
         type={type}
         defaultValue={String(p[key])}
+        onChange={
+          key === 'name' && !slug && !edited
+            ? (e) => {
+                const proposed = e.currentTarget.value
+                  .toLowerCase()
+                  .replace(/[^a-z0-9]+/g, '-')
+                  .slice(0, 40)
+                  .replace(/^-|-$/g, '')
+                setShortName(proposed)
+              }
+            : undefined
+        }
+        onBlur={
+          key === 'name' && !slug && !edited
+            ? (e) => {
+                if (e.target.value.trim() && (shortName.length < 3 || shortName === 'sample')) {
+                  setShortName('medical-store-' + crypto.randomUUID().slice(0, 8))
+                }
+              }
+            : undefined
+        }
         required={required}
         maxLength={type === 'tel' ? 10 : 160}
         pattern={type === 'tel' ? '[6-9][0-9]{9}' : undefined}
@@ -76,26 +100,60 @@ export default function Form({
     </label>
   )
   return (
-    <form className="stack" action={action} key={JSON.stringify(result)}>
+    <form
+      className="stack"
+      key={slug}
+      action={action}
+      onSubmit={(event) => {
+        event.preventDefault()
+        // Keep typed fields and the selected photo if the server asks for a correction.
+        const data = new FormData(event.currentTarget)
+        startTransition(() => action(data))
+      }}
+    >
       <section className="panel stack">
         <h2>{t('Pharmacy profile', 'दुकान की जानकारी')}</h2>
         <div className="grid2">
           {field('name', t('Pharmacy name', 'दुकान का नाम'))}
           <label className="field">
-            {t('Permanent store address', 'स्थायी वेबसाइट पता')}
+            {t('Your website link', 'आपकी वेबसाइट का लिंक')}
             <input
               name="slug"
               required
               pattern="[a-z0-9][a-z0-9\-]{2,39}"
               placeholder="your-pharmacy"
-              defaultValue={slug}
+              autoCapitalize="none"
+              maxLength={40}
+              value={slug || shortName}
+              onChange={(e) => {
+                setEdited(true)
+                setShortName(e.target.value.toLowerCase().replace(/\s+/g, '-'))
+              }}
+              title={t(
+                'Use 3 to 40 English letters, numbers or hyphens.',
+                '3 से 40 अंग्रेज़ी अक्षर, अंक या हाइफ़न डालें।',
+              )}
               readOnly={!!slug}
             />
             <small className="muted">
-              /{lang}/store/{slug || 'your-pharmacy'}
+              /{lang}/store/{slug || shortName || 'your-pharmacy'}
+              {!slug && (
+                <>
+                  <br />
+                  {t(
+                    'Check the spelling before saving. This link is permanent. Use English letters, numbers or hyphens.',
+                    'अंग्रेज़ी अक्षर, अंक या हाइफ़न डालें। सेव करने से पहले जाँच लें। लिंक बाद में नहीं बदलेगा।',
+                  )}
+                </>
+              )}
             </small>
           </label>
-          {field('phone', t('Public phone (10 digits)', 'सार्वजनिक फ़ोन (10 अंक)'), true, 'tel')}
+          {field(
+            'phone',
+            t('Mobile number for customers (10 digits)', 'ग्राहकों के लिए मोबाइल नंबर (10 अंक)'),
+            true,
+            'tel',
+          )}
           <label className="field">
             {t('District', 'ज़िला')}
             <select name="district" defaultValue={p.district} required>
@@ -105,9 +163,10 @@ export default function Form({
               ))}
             </select>
           </label>
-          {field('address', t('Licensed premises address', 'लाइसेंस पर दर्ज पता'))}
+          {field('address', t('Shop address as shown on your licence', 'लाइसेंस पर दर्ज दुकान का पता'))}
           {field('holder', t('Licence holder', 'लाइसेंस धारक'))}
-          {paid && field('whatsapp', t('Public WhatsApp (optional)', 'WhatsApp (वैकल्पिक)'), false, 'tel')}
+          {paid &&
+            field('whatsapp', t('Public WhatsApp (optional)', 'WhatsApp (वैकल्पिक)'), false, 'tel')}
           {paid && (
             <label className="field">
               {t('Store logo (optional)', 'लोगो (वैकल्पिक)')}
@@ -176,7 +235,7 @@ export default function Form({
           {field('council', t('Pharmacy council', 'फ़ार्मेसी काउंसिल'))}
           {field('qualification', t('Qualification (optional)', 'योग्यता (वैकल्पिक)'), false)}
           <label className="field">
-            {t('Portrait (JPG or PNG, 5 MB max)', 'फ़ोटो (JPG या PNG, 5 MB)')}
+            {t('Pharmacist photo (JPG or PNG, up to 5 MB)', 'फ़ोटो (JPG या PNG, 5 MB)')}
             <input
               name="photo"
               type="file"
@@ -185,7 +244,9 @@ export default function Form({
               required={!p.photo}
             />
             {p.photo && (
-              <small>{t('Leave blank to keep current photo', 'वर्तमान फ़ोटो रखने के लिए खाली छोड़ें')}</small>
+              <small>
+                {t('Leave blank to keep current photo', 'वर्तमान फ़ोटो रखने के लिए खाली छोड़ें')}
+              </small>
             )}
           </label>
         </div>
@@ -211,12 +272,17 @@ export default function Form({
           </p>
         )}
         {result.saved && (
-          <p className="notice" role="status">
-            {t(
-              'Details saved. Check publication status at the top.',
-              'विवरण सहेजे गए। प्रकाशन की स्थिति ऊपर देखें।',
-            )}
-          </p>
+          <div className="notice stack" role="status">
+            <p>
+              {t(
+                'Details saved. Check the review status above before publishing.',
+                'जानकारी सेव हो गई। वेबसाइट दिखाने से पहले ऊपर जाँच की स्थिति देखें।',
+              )}
+            </p>
+            <Link className="btn" href={'/' + lang + '/dashboard/stock'}>
+              {t('Next, add medicines', 'अब दवाएँ जोड़ें')}
+            </Link>
+          </div>
         )}
         <button className="btn" disabled={busy || processing > 0}>
           {busy ? t('Saving…', 'सहेज रहे हैं…') : t('Save store details', 'विवरण सहेजें')}

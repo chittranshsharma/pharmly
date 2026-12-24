@@ -1,4 +1,5 @@
-import { support, supportNumber } from '@/lib/web'
+import Enquiry from './Enquiry'
+import { support } from '@/lib/web'
 import { assertOrigin, throttle } from '@/lib/auth'
 import { write, local } from '@/lib/db'
 import { randomUUID } from 'node:crypto'
@@ -6,7 +7,9 @@ import { headers } from 'next/headers'
 import { redirect } from 'next/navigation'
 import { districts } from '@/lib/districts'
 import type { Case } from '@/lib/cases'
-export default function Callback({ lang }: { lang: string }) {
+export default function Callback({ lang, page = false }: { lang: string; page?: boolean }) {
+  const Heading = page ? 'h1' : 'h2'
+  const FormTitle = page ? 'h2' : 'h3'
   const h = lang === 'hi'
   async function lead(data: FormData) {
     'use server'
@@ -48,64 +51,73 @@ export default function Callback({ lang }: { lang: string }) {
   return (
     <section className="wrap block split" id="contact">
       <div>
-        <p className="eyebrow">{h ? 'संपर्क करें' : 'Talk to Sunniva AI'}</p>
-        <h2>{h ? 'शुरू करने में मदद चाहिए?' : 'Need a hand getting started?'}</h2>
+        <p className="eyebrow">{h ? 'Sunniva AI से संपर्क करें' : 'Koi sawaal? Talk to Sunniva AI'}</p>
+        <Heading>
+          {page
+            ? h
+              ? 'Pharmly से बात करें'
+              : 'Contact Pharmly'
+            : h
+              ? 'वेबसाइट बनाने में मदद चाहिए?'
+              : 'Want help setting up your website?'}
+        </Heading>
         <p className="muted">
           {h
-            ? 'अपनी दुकान और स्टॉक फ़ाइल के बारे में बताएँ।'
-            : 'Stock file ready hai? Tell us what you use at the counter. We can help you choose a plan and prepare your first upload.'}
+            ? 'प्लान चुनने या दवाओं की सूची डालने में मदद चाहिए तो हमें कॉल करें या WhatsApp पर पूछें।'
+            : 'Call or message us about plans, adding medicines or setting up your shop. You can also leave your number and ask us to call you.'}
         </p>
-        <div className="stack" style={{ marginTop: 24 }}>
+        <div className="stack contactOptions">
+          <Enquiry hi={h} />
           <a className="eyebrow" href={'mailto:' + support}>
             {support}
           </a>
-          {supportNumber && (
-            <div className="row">
-              <a href={'tel:+' + supportNumber}>+{supportNumber}</a>
-              <a
-                className="btn secondary"
-                href={
-                  'https://wa.me/' +
-                  supportNumber +
-                  '?text=' +
-                  encodeURIComponent(h ? 'Pharmly की जानकारी चाहिए' : 'I’d like to set up Pharmly')
-                }
-              >
-                WhatsApp
-              </a>
-            </div>
-          )}
         </div>
       </div>
       <form action={lead} className="panel stack">
-        <h3>{h ? 'कॉल का अनुरोध' : 'Request a callback'}</h3>
+        <FormTitle>{h ? 'हमें अपना नंबर दें' : 'Ask us to call you'}</FormTitle>
         <div className="grid2">
           <label className="field">
             {h ? 'नाम' : 'Your name'}
-            <input name="name" required maxLength={100} />
+            <input name="name" autoComplete="name" required maxLength={100} />
           </label>
           <label className="field">
             {h ? 'मोबाइल' : 'Mobile number'}
-            <input type="tel" name="mobile" required pattern="[6-9][0-9]{9}" maxLength={10} />
-          </label>
-          <label className="field">
-            {h ? 'दुकान (वैकल्पिक)' : 'Pharmacy (optional)'}
-            <input name="pharmacy" maxLength={100} />
-          </label>
-          <label className="field">
-            {h ? 'ज़िला (वैकल्पिक)' : 'District (optional)'}
-            <select name="district">
-              <option value="">—</option>
-              {districts.map((d) => (
-                <option key={d}>{d}</option>
-              ))}
-            </select>
+            <input
+              type="tel"
+              name="mobile"
+              autoComplete="tel-national"
+              inputMode="tel"
+              placeholder={h ? '10 अंकों का नंबर' : '10-digit number'}
+              required
+              pattern="[6-9][0-9]{9}"
+              maxLength={10}
+            />
           </label>
         </div>
-        <label className="field">
-          {h ? 'संदेश (वैकल्पिक)' : 'Message (optional)'}
-          <textarea name="message" maxLength={500} />
-        </label>
+        <details className="moreDetails">
+          <summary>
+            {h ? 'कुछ और बताना चाहें तो यहाँ लिखें' : 'Add shop details or a message (optional)'}
+          </summary>
+          <div className="grid2">
+            <label className="field">
+              {h ? 'दुकान (वैकल्पिक)' : 'Pharmacy (optional)'}
+              <input name="pharmacy" maxLength={100} />
+            </label>
+            <label className="field">
+              {h ? 'ज़िला (वैकल्पिक)' : 'District (optional)'}
+              <select name="district">
+                <option value="">—</option>
+                {districts.map((d) => (
+                  <option key={d}>{d}</option>
+                ))}
+              </select>
+            </label>
+          </div>
+          <label className="field">
+            {h ? 'संदेश (वैकल्पिक)' : 'Message (optional)'}
+            <textarea name="message" maxLength={500} />
+          </label>
+        </details>
         <label style={{ fontSize: 14 }}>
           <input type="checkbox" name="consent" required />{' '}
           {h ? 'इस अनुरोध के लिए मुझसे संपर्क कर सकते हैं।' : 'I agree to be contacted about this request.'}

@@ -7,15 +7,21 @@ type Copy = {
   check: string
   action: string
 }
-export type Guide = { slug: string; path: string; sample?: boolean } & Record<Lang, Copy>
+export type Guide = {
+  slug: string
+  path: string
+  related: [string, string]
+  sample?: boolean
+} & Record<Lang, Copy>
 export const guides: Guide[] = [
   {
     slug: 'setup',
+    related: ['licence-details', 'website-options'],
     path: '/dashboard/store',
     en: {
       title: 'Set up your pharmacy website',
       summary:
-        'Prepare your store information, check a private preview and decide when to let customers in.',
+        'Add the pharmacy’s licence, pharmacist and contact details. Check the private preview in English and Hindi before publishing your website.',
       steps: [
         [
           'Choose a public number',
@@ -23,7 +29,7 @@ export const guides: Guide[] = [
         ],
         [
           'Choose the address carefully',
-          'Use a short shop name for your website address. Check its spelling aloud with a colleague. The address stays with this pharmacy once saved, including when its stock changes.',
+          'Check the link suggested under your shop name. You can change it before saving. Use 3–40 English letters, numbers or hyphens. Start with a letter or number. The link stays the same after you save.',
         ],
         [
           'Complete the store details',
@@ -34,7 +40,7 @@ export const guides: Guide[] = [
           'Choose a layout in Appearance. Open the preview on a narrow screen in English and Hindi. Read the licence numbers, call number and premises address back against the original records. Check how the medicine list looks even if stock is still empty.',
         ],
         [
-          'Release the store',
+          'Publish the website',
           'With an active trial or paid plan and a reviewed profile, use the owner’s publish control. Open the public page signed out before printing the QR code.',
         ],
       ],
@@ -44,7 +50,8 @@ export const guides: Guide[] = [
     },
     hi: {
       title: 'फ़ार्मेसी की वेबसाइट तैयार करें',
-      summary: 'दुकान की जानकारी तैयार करें, निजी पूर्वावलोकन जाँचें और तय करें कि ग्राहक वेबसाइट कब देख सकेंगे।',
+      summary:
+        'लाइसेंस, फ़ार्मासिस्ट और दुकान के संपर्क का विवरण भरें। वेबसाइट प्रकाशित करने से पहले हिंदी और अंग्रेज़ी में उसका निजी पूर्वावलोकन देखें।',
       steps: [
         [
           'दुकान का सार्वजनिक नंबर चुनें',
@@ -52,7 +59,7 @@ export const guides: Guide[] = [
         ],
         [
           'वेबसाइट का पता ध्यान से चुनें',
-          'दुकान का छोटा नाम रखें। किसी सहकर्मी के साथ उसकी वर्तनी जाँचें। एक बार सहेजा गया पता इसी दुकान का रहेगा। स्टॉक बदलने पर भी यह नहीं बदलेगा।',
+          'दुकान के नाम से बने लिंक को जाँचें। चाहें तो बदल लें। अंग्रेज़ी के अक्षर, अंक और हाइफ़न मिलाकर 3 से 40 अक्षर रखें। शुरुआत अक्षर या अंक से करें। सेव करने के बाद लिंक नहीं बदलेगा।',
         ],
         [
           'दुकान का विवरण पूरा करें',
@@ -74,12 +81,13 @@ export const guides: Guide[] = [
   },
   {
     slug: 'stock-import',
+    related: ['weekly-stock-check', 'hospital-prices'],
     path: '/dashboard/stock',
     sample: true,
     en: {
-      title: 'Import a stock list from Marg or Excel',
+      title: 'Import pharmacy stock from Marg or Excel',
       summary:
-        'Use a complete XLSX, XLS or CSV export. Match its headings, correct the rows and check every removal.',
+        'A confirmed XLSX, XLS or CSV import replaces your pharmacy’s stock list. Export all categories and review missing medicines before saving.',
       steps: [
         [
           'Export the full list',
@@ -91,7 +99,7 @@ export const guides: Guide[] = [
         ],
         [
           'Match columns',
-          'Choose Import stock. Select Item or Particulars for the name, Closing balance for quantity, Unit for pack and Company for manufacturer. Include a separate strength column if the name lacks it. Leave MRP unmapped unless it is your actual sale price.',
+          'Choose “Upload a file”. Select Item or Particulars for the name, Closing balance for quantity, Unit for pack and Company for manufacturer. Include a separate strength column if the name lacks it. Leave MRP unmapped unless it is your actual sale price.',
         ],
         [
           'Check batches and blanks',
@@ -107,8 +115,9 @@ export const guides: Guide[] = [
       action: 'Open stock',
     },
     hi: {
-      title: 'Marg या Excel से स्टॉक सूची आयात करें',
-      summary: 'पूरी XLSX, XLS या CSV फ़ाइल लें। कॉलम मिलाएँ, पंक्तियाँ सुधारें और हटने वाली हर दवा जाँचें।',
+      title: 'Marg या Excel से फ़ार्मेसी का स्टॉक आयात करें',
+      summary:
+        'XLSX, XLS या CSV का आयात पक्का करने पर पुरानी स्टॉक सूची बदल जाती है। सभी श्रेणियाँ निर्यात करें और सहेजने से पहले हटने वाली दवाएँ जाँचें।',
       steps: [
         [
           'पूरी सूची निर्यात करें',
@@ -120,7 +129,7 @@ export const guides: Guide[] = [
         ],
         [
           'कॉलम मिलाएँ',
-          'स्टॉक आयात करें चुनें। नाम के लिए Item या Particulars, मात्रा के लिए Closing balance, पैक के लिए Unit और निर्माता के लिए Company चुनें। नाम में स्ट्रेंथ न हो तो अलग कॉलम चुनें। MRP को बिक्री मूल्य तभी चुनें जब उसी पर बिक्री होती हो।',
+          '“फ़ाइल डालें” चुनें। नाम के लिए Item या Particulars, मात्रा के लिए Closing balance, पैक के लिए Unit और निर्माता के लिए Company चुनें। नाम में स्ट्रेंथ न हो तो अलग कॉलम चुनें। MRP को बिक्री मूल्य तभी चुनें जब उसी पर बिक्री होती हो।',
         ],
         [
           'बैच और खाली मात्रा जाँचें',
@@ -138,12 +147,13 @@ export const guides: Guide[] = [
   },
   {
     slug: 'hospital-prices',
+    related: ['stock-import', 'weekly-stock-check'],
     path: '/dashboard/stock',
     sample: true,
     en: {
       title: 'Check PTR and PTC for a hospital pharmacy',
       summary:
-        'Choose whether to show purchase and sale prices and verify that each pair describes the same pack.',
+        'In hospital mode, Pharmly shows purchase (PTR) and sale (PTC) prices only when both are recorded. Check that they cover the same pack.',
       steps: [
         [
           'Confirm who should see prices',
@@ -168,7 +178,8 @@ export const guides: Guide[] = [
     },
     hi: {
       title: 'अस्पताल फ़ार्मेसी में PTR और PTC जाँचें',
-      summary: 'खरीद और बिक्री मूल्य दिखाने का निर्णय लें और सुनिश्चित करें कि दोनों उसी पैक के हों।',
+      summary:
+        'अस्पताल मोड में खरीद मूल्य (PTR) और बिक्री मूल्य (PTC) तभी दिखते हैं जब दोनों दर्ज हों। जाँचें कि दोनों एक ही पैक के हैं।',
       steps: [
         [
           'तय करें कि किसे मूल्य दिखने चाहिए',
@@ -194,11 +205,12 @@ export const guides: Guide[] = [
   },
   {
     slug: 'counter-qr',
+    related: ['maps-directions', 'weekly-stock-check'],
     path: '/dashboard/qr',
     en: {
-      title: 'Print and test the counter QR code',
+      title: 'Print and test your pharmacy QR code',
       summary:
-        'Check the destination, print an A4 poster and test it from the customer’s side of the counter.',
+        'The counter QR code opens your published pharmacy website. Print an A4 poster and scan it on a second phone before putting it on display.',
       steps: [
         [
           'Open the published shop',
@@ -222,8 +234,9 @@ export const guides: Guide[] = [
       action: 'Open QR code and poster',
     },
     hi: {
-      title: 'काउंटर का QR कोड छापें और जाँचें',
-      summary: 'लिंक जाँचें, A4 पोस्टर छापें और काउंटर पर ग्राहक की ओर से इसे स्कैन करें।',
+      title: 'फ़ार्मेसी का QR कोड छापें और जाँचें',
+      summary:
+        'QR कोड से आपकी फ़ार्मेसी की प्रकाशित वेबसाइट खुलती है। A4 पोस्टर छापें और काउंटर पर लगाने से पहले दूसरे फ़ोन से स्कैन करें।',
       steps: [
         [
           'प्रकाशित दुकान खोलें',
@@ -249,11 +262,12 @@ export const guides: Guide[] = [
   },
   {
     slug: 'licence-details',
+    related: ['pharmacist-profile', 'setup'],
     path: '/dashboard/store',
     en: {
-      title: 'Enter licence details without losing digits',
+      title: 'Add drug licence details to a pharmacy website',
       summary:
-        'Keep each licence number, form and expiry together. Check the holder and premises against the source record.',
+        'Use a separate row for each drug licence. Copy leading zeros, the form and the expiry date from the original record for that pharmacy.',
       steps: [
         [
           'Start with the right record',
@@ -277,8 +291,9 @@ export const guides: Guide[] = [
       action: 'Review licences',
     },
     hi: {
-      title: 'लाइसेंस नंबर के सभी अंक सुरक्षित रखें',
-      summary: 'हर लाइसेंस का नंबर, फ़ॉर्म और समाप्ति तिथि साथ रखें। धारक और परिसर का विवरण मूल रिकॉर्ड से जाँचें।',
+      title: 'फ़ार्मेसी की वेबसाइट पर ड्रग लाइसेंस का विवरण भरें',
+      summary:
+        'हर ड्रग लाइसेंस के लिए अलग पंक्ति रखें। उसी दुकान के मूल रिकॉर्ड से नंबर, फ़ॉर्म और समाप्ति तिथि भरें। नंबर के शुरुआती शून्य भी लिखें।',
       steps: [
         [
           'सही रिकॉर्ड लें',
@@ -304,11 +319,12 @@ export const guides: Guide[] = [
   },
   {
     slug: 'pharmacist-profile',
+    related: ['licence-details', 'setup'],
     path: '/dashboard/store',
     en: {
       title: 'Prepare the pharmacist profile and portrait',
       summary:
-        'Check the name, council and registration number, then choose a photo suitable for a public page.',
+        'Get the pharmacist’s permission before publishing their name, registration number, council and photo. Use a JPG or PNG portrait up to 5 MB.',
       steps: [
         [
           'Confirm permission',
@@ -333,7 +349,8 @@ export const guides: Guide[] = [
     },
     hi: {
       title: 'फ़ार्मासिस्ट की प्रोफ़ाइल और फ़ोटो तैयार करें',
-      summary: 'नाम, परिषद और पंजीकरण नंबर जाँचें। फिर सार्वजनिक पेज के लिए उपयुक्त फ़ोटो चुनें।',
+      summary:
+        'नाम, पंजीकरण नंबर, परिषद और फ़ोटो सार्वजनिक करने से पहले फ़ार्मासिस्ट की अनुमति लें। 5 MB तक की JPG या PNG फ़ोटो चुनें।',
       steps: [
         [
           'अनुमति लें',
@@ -359,11 +376,12 @@ export const guides: Guide[] = [
   },
   {
     slug: 'weekly-stock-check',
+    related: ['stock-import', 'counter-qr'],
     path: '/dashboard/stock',
     en: {
-      title: 'Run a weekly stock check',
+      title: 'Check and update pharmacy stock each week',
       summary:
-        'Refresh the date after checking the whole list, whether you use a spreadsheet or maintain stock by hand.',
+        'Confirm a complete stock import or review the whole list manually to update the last check date. Editing one medicine leaves that date unchanged.',
       steps: [
         [
           'Pick a regular time',
@@ -387,8 +405,9 @@ export const guides: Guide[] = [
       action: 'Start a stock check',
     },
     hi: {
-      title: 'हर हफ़्ते पूरा स्टॉक जाँचें',
-      summary: 'फ़ाइल से आयात करें या हाथ से स्टॉक संभालें, पूरी सूची जाँचने के बाद ही तारीख बदलें।',
+      title: 'हर हफ़्ते फ़ार्मेसी का स्टॉक जाँचें और अपडेट करें',
+      summary:
+        'पूरी स्टॉक फ़ाइल का आयात पक्का करें या हाथ से पूरी सूची जाँचकर पुष्टि करें। सिर्फ़ एक दवा का विवरण बदलने से पिछली जाँच की तारीख नहीं बदलती।',
       steps: [
         [
           'एक समय तय करें',
@@ -414,10 +433,12 @@ export const guides: Guide[] = [
   },
   {
     slug: 'website-options',
+    related: ['setup', 'stock-import'],
     path: '/pricing',
     en: {
-      title: 'Compare a hosted website with an independent site',
-      summary: 'Decide who should maintain the website, manage access and keep printed links working.',
+      title: 'Hosted or independent pharmacy website?',
+      summary:
+        'Pharmly hosts the site and your pharmacy maintains its stock. Compare annual costs, account access and what happens to printed QR codes if you switch.',
       steps: [
         [
           'List the tasks at your counter',
@@ -441,8 +462,9 @@ export const guides: Guide[] = [
       action: 'Compare Pharmly plans',
     },
     hi: {
-      title: 'होस्टेड और स्वतंत्र वेबसाइट की तुलना करें',
-      summary: 'तय करें कि वेबसाइट की देखभाल, खातों की पहुँच और छपे हुए लिंक की ज़िम्मेदारी किसकी होगी।',
+      title: 'फ़ार्मेसी के लिए होस्टेड या स्वतंत्र वेबसाइट?',
+      summary:
+        'Pharmly वेबसाइट होस्ट करता है और आप स्टॉक संभालते हैं। सालाना खर्च और खातों की पहुँच की तुलना करें। सेवा बदलने पर छपे QR कोड का क्या होगा, यह भी जाँचें।',
       steps: [
         [
           'काउंटर के काम लिखें',
@@ -468,11 +490,12 @@ export const guides: Guide[] = [
   },
   {
     slug: 'maps-directions',
+    related: ['setup', 'counter-qr'],
     path: '/dashboard/store',
     en: {
-      title: 'Check your shop address and Maps directions',
+      title: 'Check your pharmacy address on Google Maps',
       summary:
-        'Help customers find the right entrance and avoid sending them to another branch with a similar name.',
+        'Pharmly uses the pharmacy’s public address for directions. Check the entrance on a phone and correct the address or the map pin if needed.',
       steps: [
         [
           'Start with the premises address',
@@ -496,8 +519,9 @@ export const guides: Guide[] = [
       action: 'Review the public address',
     },
     hi: {
-      title: 'दुकान का पता और Maps का रास्ता जाँचें',
-      summary: 'ग्राहक सही प्रवेश द्वार तक पहुँचें और मिलते-जुलते नाम वाली दूसरी शाखा में न चले जाएँ।',
+      title: 'Google Maps पर फ़ार्मेसी का पता जाँचें',
+      summary:
+        'Pharmly रास्ता दिखाने के लिए दुकान के सार्वजनिक पते का उपयोग करता है। फ़ोन पर सही प्रवेश द्वार जाँचें। ज़रूरत के अनुसार पता या नक्शे का पिन सुधारें।',
       steps: [
         [
           'परिसर का पता भरें',
@@ -516,7 +540,8 @@ export const guides: Guide[] = [
           'दिख रहा पता ग़लत है तो दुकान के विवरण में सुधार करें, समीक्षा की स्थिति देखें और फिर प्रकाशित करें। पता सही है लेकिन नक्शे पर निशान ग़लत है तो नक्शा सेवा से सुधार माँगें। Pharmly का बदलाव दूसरी बिज़नेस लिस्टिंग में नहीं पहुँचता।',
         ],
       ],
-      check: 'पेज पर ऐसा सार्वजनिक नंबर रखें जिस पर कोई फ़ोन उठाता हो। ग़लत गेट तक पहुँचा ग्राहक रास्ता पूछ सकेगा।',
+      check:
+        'पेज पर ऐसा सार्वजनिक नंबर रखें जिस पर कोई फ़ोन उठाता हो। ग़लत गेट तक पहुँचा ग्राहक रास्ता पूछ सकेगा।',
       action: 'सार्वजनिक पता जाँचें',
     },
   },

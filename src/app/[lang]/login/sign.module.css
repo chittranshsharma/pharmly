@@ -1,3 +1,13 @@
+.help {
+  max-width: 540px;
+  margin: 24px auto 0;
+  display: grid;
+  gap: 8px;
+  justify-items: center;
+}
+.help > div {
+  justify-content: center;
+}
 .main {
   min-height: 100svh;
   background: var(--paper);

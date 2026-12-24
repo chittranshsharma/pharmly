@@ -1,4 +1,5 @@
 import { meta, support } from '@/lib/web'
+import SiteSchema from '@/components/SiteSchema'
 import Callback from '@/components/Callback'
 import { notFound } from 'next/navigation'
 import Link from 'next/link'
@@ -67,7 +68,16 @@ export async function generateMetadata({ params }: Props) {
   const { lang, info } = await params
   const all = pages(lang === 'hi')
   if (!Object.hasOwn(all, info)) notFound()
-  return meta(lang, '/' + info, all[info][0], all[info][1].slice(0, 155), info === 'about')
+  if (info === 'about')
+    return meta(
+      lang,
+      '/about',
+      lang === 'hi' ? 'मेडिकल स्टोर के लिए Pharmly और Sunniva AI' : 'Pharmacy websites by Sunniva AI',
+      lang === 'hi'
+        ? 'जानें कि Sunniva AI की सेवा Pharmly से अपनी दुकान की जानकारी कैसे दिखाएँ, दवाओं की सूची कब बदलें और ग्राहकों को अपनी वेबसाइट से कैसे जोड़ें।'
+        : 'Learn how Pharmly by Sunniva AI helps medical stores and hospital pharmacies share medicine availability, licence details and directions in Hindi and English.',
+    )
+  return meta(lang, '/' + info, all[info][0], all[info][1].slice(0, 155), false)
 }
 export default async function Page({ params }: Props) {
   const { lang, info } = await params,
@@ -77,6 +87,7 @@ export default async function Page({ params }: Props) {
   const [title, ...text] = all[info]
   return (
     <>
+      {info === 'about' && <SiteSchema lang={lang} path="/about" />}
       <article className="article">
         <Link href={'/' + lang}>Pharmly / Sunniva AI</Link>
         <h1>{title}</h1>
@@ -90,9 +101,36 @@ export default async function Page({ params }: Props) {
         {text.map((p) => (
           <p key={p}>{p}</p>
         ))}
+        {info === 'about' && (
+          <>
+            <h2>{h ? 'किसके लिए है?' : 'Who can use Pharmly?'}</h2>
+            <p>
+              {h
+                ? 'मेडिकल स्टोर के मालिक दवाओं की सूची, लाइसेंस, फ़ार्मासिस्ट का नाम और दुकान का पता दिखा सकते हैं। अस्पताल की फ़ार्मेसी खरीद और बिक्री की कीमतें भी साथ में दिखा सकती है।'
+                : 'A local chemist can show medicine availability, licences, the pharmacist’s details and directions. A hospital pharmacy can also display the purchase and selling price for each pack.'}
+            </p>
+            <h2>{h ? 'ग्राहकों को क्या दिखता है?' : 'What does a customer see?'}</h2>
+            <p>
+              {h
+                ? 'मान लीजिए, किसी को ORS चाहिए। वह दुकान का QR कोड स्कैन करके ORS खोज सकता है। उसे आखिरी बार जाँच की तारीख दिखेगी। वह फ़ोन करके पूछ सकता है कि अभी ORS मिलेगा या नहीं।'
+                : 'For example, someone looking for ORS can scan the shop’s QR code, type “ORS” and check the date on the list. They can then call the shop to confirm availability. The website shows stock status and keeps exact quantities private.'}
+            </p>
+            <p>
+              <Link href={'/' + lang + '/guides/setup'}>
+                {h ? 'दुकान की जानकारी डालना सीखें' : 'See how to set up a shop'}
+              </Link>
+            </p>
+          </>
+        )}
         <a href={'mailto:' + support}>{support}</a>
         <Link className="btn" href={'/' + lang + (info === 'about' ? '/store/sample' : '/contact')}>
-          {info === 'about' ? (h ? 'डेमो देखें' : 'View sample store') : h ? 'संपर्क करें' : 'Contact support'}
+          {info === 'about'
+            ? h
+              ? 'डेमो देखें'
+              : 'View sample store'
+            : h
+              ? 'संपर्क करें'
+              : 'Contact support'}
         </Link>
       </article>
       {info === 'about' && <Callback lang={lang} />}

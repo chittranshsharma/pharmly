@@ -91,6 +91,16 @@
 .note p {
   margin-top: 0.45em;
 }
+.related {
+  display: grid;
+  border-top: 1px solid var(--line);
+  margin-top: 12px;
+}
+.related h2 {
+  font-size: 1.23rem;
+  margin-bottom: 6px;
+}
+.related a,
 .actions a {
   min-height: 44px;
   display: inline-flex;

@@ -19,6 +19,10 @@ export async function generateMetadata({ params }: GuideRoute) {
 }
 export default async function Page({ params }: GuideRoute) {
   const { guide, content, lang, hi } = await details(params)
+  const base = '/' + lang + '/guides'
+  const url = origin + base + '/' + guide.slug
+  const allGuides = hi ? 'सभी गाइड' : 'All guides'
+  const related = guides.filter((item) => guide.related.includes(item.slug))
   return (
     <article className={'article ' + styles.guide}>
       <script
@@ -26,23 +30,43 @@ export default async function Page({ params }: GuideRoute) {
         dangerouslySetInnerHTML={{
           __html: JSON.stringify({
             '@context': 'https://schema.org',
-            '@type': 'Article',
-            headline: content.title,
-            description: content.summary,
-            inLanguage: lang,
-            url: origin + '/' + lang + '/guides/' + guide.slug,
-            publisher: { '@type': 'Organization', name: 'Sunniva AI' },
-          }),
+            '@graph': [
+              {
+                '@type': 'Article',
+                headline: content.title,
+                description: content.summary,
+                inLanguage: lang,
+                url,
+                isPartOf: { '@type': 'CollectionPage', url: origin + base },
+                publisher: {
+                  '@type': 'Organization',
+                  name: 'Sunniva AI',
+                  url: origin + '/' + lang + '/about',
+                },
+              },
+              {
+                '@type': 'BreadcrumbList',
+                itemListElement: [
+                  { '@type': 'ListItem', position: 1, name: allGuides, item: origin + base },
+                  { '@type': 'ListItem', position: 2, name: content.title, item: url },
+                ],
+              },
+            ],
+          }).replace(/</g, '\\u003c'),
         }}
       />
       <div className={'no-print ' + styles.actions}>
-        <Link href={'/' + lang + '/guides'}>
-          <ArrowLeft size={17} aria-hidden /> {hi ? 'सभी गाइड' : 'All guides'}
+        <Link href={base}>
+          <ArrowLeft size={17} aria-hidden /> {allGuides}
         </Link>
         <Print hi={hi} />
       </div>
       <header>
-        <span className="eyebrow">{hi ? 'Pharmly गाइड' : 'Pharmly guide'}</span>
+        <span className="eyebrow">
+          {!hi && 'Pharmly guide by '}
+          <Link href={'/' + lang + '/about'}>Sunniva AI</Link>
+          {hi && ' की Pharmly गाइड'}
+        </span>
         <h1>{content.title}</h1>
         <p>{content.summary}</p>
       </header>
@@ -68,8 +92,16 @@ export default async function Page({ params }: GuideRoute) {
         <Link className="btn" href={'/' + lang + guide.path}>
           {content.action}
         </Link>
-        <Link href={'/' + lang + '/contact'}>{hi ? 'मदद लें' : 'Get help'}</Link>
+        <Link href={'/' + lang + '/contact'}>{hi ? 'Pharmly से मदद लें' : 'Contact Pharmly'}</Link>
       </div>
+      <nav className={'no-print ' + styles.related} aria-labelledby="related-guides">
+        <h2 id="related-guides">{hi ? 'संबंधित गाइड' : 'Related guides'}</h2>
+        {related.map((item) => (
+          <Link key={item.slug} href={base + '/' + item.slug}>
+            {hi ? item.hi.title : item.en.title}
+          </Link>
+        ))}
+      </nav>
     </article>
   )
 }

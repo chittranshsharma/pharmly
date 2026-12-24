@@ -23,6 +23,12 @@ Open [the homepage](http://localhost:3000/en), [the Hindi version](http://localh
 
 Local mode uses Node SQLite in .data, with an in-memory database in tests. The preview returns simulated codes and payments and does not send outbound messages. Hosted mode will not enable this simulation when VERCEL or DATABASE_URL is set. Always use separate deployments and separate databases for real and test services.
 
+## Public enquiries and search
+
+Pharmly enquiries use the approved public number **+91 80811 38435**. `SUPPORT_NUMBER` can override it with a full international number including country code. The WhatsApp button opens a draft in the selected language. The visitor sends it. This is separate from automated verification, reminders and pharmacy customer links.
+
+The public site needs an HTTPS `SITE_URL` at the origin, local mode off and a production environment. Preview and loopback builds are excluded from search. After launch, verify the live sitemap, English and Hindi canonical links, real chat handoff and link previews on a phone. The trial and example shop can be inspected locally without sending messages.
+
 ## Plan rules
 
 | Annual introductory price | Items | Layouts | Update history | Additional access |

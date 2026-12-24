@@ -273,7 +273,7 @@ export default function Stock({ lang, initial }: { lang: Lang; initial: Inventor
   const uploadButton = (
     <label className={'btn ' + c.upload}>
       <FileUp size={18} aria-hidden />
-      {t('Import stock', 'स्टॉक आयात करें')}
+      {t('Upload a file', 'फ़ाइल डालें')}
       <input
         type="file"
         accept=".xlsx,.xls,.csv"
@@ -386,7 +386,7 @@ export default function Stock({ lang, initial }: { lang: Lang; initial: Inventor
             <details className={c.guide} open={!items.length}>
               <summary>
                 <FileSpreadsheet size={20} aria-hidden />
-                {t('Import from Excel or billing software', 'Excel या बिलिंग सॉफ़्टवेयर से आयात करें')}
+                {t('How to upload your medicine list', 'दवाओं की फ़ाइल कैसे डालें?')}
               </summary>
               <p>
                 {t(
@@ -462,7 +462,7 @@ export default function Stock({ lang, initial }: { lang: Lang; initial: Inventor
           ) : (
             <p className="muted">
               {t(
-                'Your list is empty. Import a file or add a medicine to get started.',
+                'Choose “Add medicine” to type one name or “Upload a file” for your full list.',
                 'सूची खाली है। फ़ाइल आयात करें या एक दवा जोड़ें।',
               )}
             </p>

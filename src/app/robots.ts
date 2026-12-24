@@ -1,12 +1,14 @@
-import { origin } from '@/lib/web'
+import { origin, siteIsPublic } from '@/lib/web'
 import type { MetadataRoute } from 'next'
+export const dynamic = 'force-dynamic'
 export default function robots(): MetadataRoute.Robots {
-  const staging =
-    process.env.PHARMLY_LOCAL === '1' || !process.env.SITE_URL || process.env.VERCEL_ENV === 'preview'
-  return staging
-    ? { rules: { userAgent: '*', disallow: '/' } }
-    : {
-        rules: { userAgent: '*', allow: '/', disallow: ['/api/', '/*/dashboard', '/*/ops'] },
-        sitemap: origin + '/sitemap.xml',
-      }
+  if (!siteIsPublic) return { rules: { userAgent: '*', disallow: '/' } }
+  return {
+    rules: {
+      userAgent: '*',
+      allow: '/',
+      disallow: ['/api/', '/en/dashboard', '/hi/dashboard', '/en/ops', '/hi/ops'],
+    },
+    sitemap: origin + '/sitemap.xml',
+  }
 }

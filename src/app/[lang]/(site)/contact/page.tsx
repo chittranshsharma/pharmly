@@ -1,29 +1,27 @@
+import SiteSchema from '@/components/SiteSchema'
 import Callback from '@/components/Callback'
 import { meta, type Route } from '@/lib/web'
 import { local } from '@/lib/db'
-export async function generateMetadata({ params }: Route) {
+type Props = Route & { searchParams: Promise<{ result?: string }> }
+export async function generateMetadata({ params, searchParams }: Props) {
   const { lang } = await params
   return meta(
     lang,
     '/contact',
-    lang === 'hi' ? 'सहायता' : 'Contact Pharmly support',
+    lang === 'hi' ? 'मेडिकल स्टोर की वेबसाइट के लिए संपर्क करें' : 'Pharmacy website enquiries and support',
     lang === 'hi'
-      ? 'सहायता के लिए कॉल माँगें।'
-      : 'Request help with a pharmacy website, billing or stock files.',
+      ? 'अपने मेडिकल स्टोर की वेबसाइट बनाने, प्लान चुनने या दवाओं की सूची डालने में मदद लें। Pharmly से फ़ोन या WhatsApp पर बात करें या अपना नंबर दें।'
+      : 'Call or WhatsApp Pharmly for help with your pharmacy website, medicine list, annual plans or billing. Leave your mobile number to request a callback.',
+    (await searchParams).result === undefined,
   )
 }
-export default async function Page({
-  params,
-  searchParams,
-}: Route & { searchParams: Promise<{ result?: string }> }) {
+export default async function Page({ params, searchParams }: Props) {
   const { lang } = await params,
     { result } = await searchParams,
     h = lang === 'hi'
   return (
     <>
-      <h1 className="wrap" style={{ paddingTop: 50 }}>
-        {h ? 'सहायता' : 'Support'}
-      </h1>
+      <SiteSchema lang={lang} path="/contact" />
       {result && (
         <p className={'wrap ' + (result === 'ok' ? 'notice' : 'error')} role="status">
           {result === 'ok'
@@ -39,7 +37,7 @@ export default async function Page({
               : 'Check your details or wait before submitting another request.'}
         </p>
       )}
-      <Callback lang={lang} />
+      <Callback lang={lang} page />
     </>
   )
 }

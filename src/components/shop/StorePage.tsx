@@ -3,6 +3,7 @@ import { notFound } from 'next/navigation'
 import type { Metadata } from 'next'
 import { findShop, local } from '@/lib/shops'
 import { publicState, storePath, validSlug } from '@/lib/store'
+import { languageLinks, origin, siteIsPublic } from '@/lib/web'
 import Storefront, { type View } from './Storefront'
 
 export type StoreRoute = {
@@ -36,39 +37,33 @@ export async function storeMetadata(
         : hi
           ? 'संपर्क'
           : 'Contact'
-  const url = (language: string) => storePath(language, slug) + (view === 'home' ? '' : '/' + view)
-  const canonical = url(lang)
+  const path = '/store/' + slug + (view === 'home' ? '' : '/' + view)
+  const canonical = '/' + lang + path
   const title = s.profile.name + ' · ' + heading + ' · ' + s.profile.district
+  const place = s.profile.name + ', ' + s.profile.district
   const description = hi
-    ? s.profile.name +
-      ' की ' +
-      (view === 'contact' ? 'संपर्क जानकारी और पता' : 'दवाओं की सूची, उपलब्धता और फ़ार्मासिस्ट का विवरण') +
-      ' देखें।'
-    : 'View ' +
-      (view === 'contact'
-        ? 'contact details and directions for '
-        : 'medicine availability and pharmacist details at ') +
-      s.profile.name +
-      ' in ' +
-      s.profile.district +
-      '.'
-  const index =
-    !local &&
-    process.env.VERCEL_ENV !== 'preview' &&
-    !!process.env.SITE_URL &&
-    slug !== 'sample' &&
-    Object.keys(await searchParams).length === 0
+    ? {
+        home: place + ' में दवाओं की उपलब्धता, फ़ार्मासिस्ट का विवरण और दुकान का पता देखें।',
+        medicines: place + ' की दवा सूची में नाम या पैक से खोजें। जाने से पहले फ़ोन पर उपलब्धता की पुष्टि करें।',
+        contact: place + ' का पता, फ़ोन नंबर और रास्ता देखें।',
+      }[view]
+    : {
+        home: 'Check medicine availability, pharmacist details and the address of ' + place + '.',
+        medicines:
+          'Search the medicine list at ' +
+          place +
+          ' by name or pack. Call to confirm availability before visiting.',
+        contact: 'Find the address, phone number and directions for ' + place + '.',
+      }[view]
+  const discoverable = slug !== 'sample' && Object.keys(await searchParams).length === 0
+  const index = !local && siteIsPublic && discoverable
   return {
     title: { absolute: title },
     description,
     robots: { index, follow: index },
     alternates: {
       canonical,
-      languages: {
-        'en-IN': url('en'),
-        'hi-IN': url('hi'),
-        'x-default': url('en'),
-      },
+      languages: discoverable ? languageLinks(path) : undefined,
     },
     openGraph: {
       type: 'website',
@@ -76,6 +71,7 @@ export async function storeMetadata(
       description,
       url: canonical,
       locale: hi ? 'hi_IN' : 'en_IN',
+      alternateLocale: hi ? 'en_IN' : 'hi_IN',
     },
     ...(s.tier === 'Premium' ? { icons: [] } : {}),
     referrer: 'same-origin',
@@ -91,7 +87,9 @@ export async function renderStore({ params }: StoreRoute, view: View) {
     return (
       <main className="panel stack" style={{ maxWidth: 540, margin: '10vh auto' }}>
         <h1>{shop.profile.name}</h1>
-        <p>{hi ? 'दवा सूची फ़िलहाल उपलब्ध नहीं है।' : 'The medicine list is temporarily unavailable.'}</p>
+        <p>
+          {hi ? 'दवा सूची फ़िलहाल उपलब्ध नहीं है।' : 'The medicine list is temporarily unavailable.'}
+        </p>
         {shop.profile.phone && (
           <a className="btn" href={'tel:+91' + shop.profile.phone}>
             {hi ? 'फ़ोन करें' : 'Call shop'} · {shop.profile.phone}
@@ -104,13 +102,18 @@ export async function renderStore({ params }: StoreRoute, view: View) {
     '@context': 'https://schema.org',
     '@type': 'Pharmacy',
     name: p.name,
-    address: p.address,
+    address: {
+      '@type': 'PostalAddress',
+      streetAddress: p.address,
+      addressRegion: 'Uttar Pradesh',
+      addressCountry: 'IN',
+    },
     telephone: '+91' + p.phone,
-    url: new URL(storePath(lang, slug), process.env.SITE_URL || 'http://localhost:3000').href,
+    url: origin + storePath(lang, slug),
   }
   return (
     <main id="main">
-      {view === 'home' && slug !== 'sample' && !local && process.env.SITE_URL && (
+      {view === 'home' && slug !== 'sample' && !local && siteIsPublic && (
         <script
           type="application/ld+json"
           dangerouslySetInnerHTML={{

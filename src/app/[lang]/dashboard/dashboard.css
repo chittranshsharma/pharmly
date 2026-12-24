@@ -92,7 +92,7 @@
   overflow-wrap: anywhere;
 }
 .dashLead {
-  background: linear-gradient(112deg, #071932, #163f97);
+  background: #02181e;
   color: white;
   position: relative;
   isolation: isolate;
@@ -103,13 +103,11 @@
 .dashLead:after {
   content: '';
   position: absolute;
-  right: -40px;
+  right: 2%;
   top: 0;
   width: 38%;
   height: 100%;
-  background:
-    linear-gradient(90deg, #143783, transparent 70%),
-    url('/counter.webp') center / cover;
+  background: url('/indian-pharmacy-480.webp') center / contain no-repeat;
   z-index: -1;
   mask-image: linear-gradient(90deg, transparent, #000 60%);
 }

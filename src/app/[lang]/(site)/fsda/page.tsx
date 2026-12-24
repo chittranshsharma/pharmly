@@ -1,5 +1,5 @@
 import Link from 'next/link'
-import { meta, type Route } from '@/lib/web'
+import { meta, origin, type Route } from '@/lib/web'
 import Print from '../guides/Print'
 import styles from '../guides/guides.module.css'
 
@@ -10,13 +10,14 @@ const checked = '2026-12-24'
 const copy = (hi: boolean) =>
   hi
     ? {
-        title: 'यूपी एफएसडीए और फ़ार्मेसी वेबसाइट',
-        description: 'उत्तर प्रदेश की प्रेस विज्ञप्ति में बताए गए विषय और स्थानीय अधिकारी से पूछे जाने वाले सवाल।',
+        title: 'यूपी एफएसडीए 2026 और मेडिकल स्टोर की वेबसाइट',
+        description:
+          'यूपी की 2026 की प्रेस विज्ञप्ति में मेडिकल स्टोर की वेबसाइट, लाइसेंस और दवाओं की सूची पर क्या लिखा है? जानें कि अपने ज़िले में किन बातों की पुष्टि करें।',
       }
     : {
-        title: 'UP FSDA and pharmacy websites',
+        title: 'UP FSDA 2026 and pharmacy websites',
         description:
-          'What a Uttar Pradesh press release discusses and which questions to check with your local authority.',
+          'What the 2026 UP FSDA press coverage says about pharmacy websites, licences and stock lists, and which details to check with your district drug authority.',
       }
 export async function generateMetadata({ params }: Route) {
   const { lang } = await params
@@ -29,6 +30,22 @@ export default async function Page({ params }: Route) {
   const t = (en: string, hiText: string) => (hi ? hiText : en)
   return (
     <article className={'article ' + styles.guide}>
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{
+          __html: JSON.stringify({
+            '@context': 'https://schema.org',
+            '@type': 'WebPage',
+            url: origin + '/' + lang + '/fsda',
+            name: copy(hi).title,
+            description: copy(hi).description,
+            inLanguage: lang + '-IN',
+            citation: release,
+            lastReviewed: checked,
+            publisher: { '@type': 'Organization', name: 'Sunniva AI' },
+          }).replace(/</g, '\\u003c'),
+        }}
+      />
       <header>
         <span className="eyebrow">
           {t('Source check', 'स्रोत की जाँच')} ·{' '}

@@ -39,7 +39,13 @@ try {
     .waitFor()
   console.log('Verified local trial')
   await snap('dashboard')
-  await goto('/en/dashboard/store')
+  await page.locator('.dashLead').getByRole('link', { name: 'Add store details' }).click()
+  await page.waitForURL('**/en/dashboard/store')
+  await field('name').fill('नमूना मेडिकल')
+  await field('name').blur()
+  assert.match(await field('slug').inputValue(), /^medical-store-[0-9a-f]{8}$/)
+  await field('name').fill('Demo Pharmacy')
+  assert.equal(await field('slug').inputValue(), 'demo-pharmacy')
   for (const [k, v] of Object.entries({
     name: 'Demo Pharmacy',
     slug,
@@ -62,10 +68,17 @@ try {
       .toBuffer(),
   })
   await field('consent').check()
+  await field('slug').fill('sample')
+  await btn('Save store details').click()
+  await page.locator('form [role="alert"]').waitFor()
+  assert.equal(await field('name').inputValue(), 'Demo Pharmacy')
+  assert.equal(await field('photo').evaluate((input) => input.files.length), 1)
+  await field('slug').fill(slug)
   await btn('Save store details').click()
   await btn('Publish website').waitFor()
   console.log('Profile saved')
-  await goto('/en/dashboard/stock')
+  await page.getByRole('link', { name: 'Next, add medicines' }).click()
+  await page.waitForURL('**/en/dashboard/stock')
   await page.locator('input[type=file]').setInputFiles('public/sample.csv')
   await btn(/Review changes/i).click()
   await btn(/Continue to confirmation/i).waitFor()
@@ -106,7 +119,10 @@ try {
   assert.deepEqual(errors, [])
   console.log('Owner journey passed')
 } catch (e) {
-  console.error((await page.locator('body').innerText()).slice(-780).replace(/\d{6,}/g, '***'), errors)
+  console.error(
+    (await page.locator('body').innerText()).slice(-780).replace(/\d{6,}/g, '***'),
+    errors,
+  )
   await snap('failure')
   throw e
 } finally {

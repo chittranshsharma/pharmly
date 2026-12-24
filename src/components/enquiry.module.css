@@ -1,0 +1,93 @@
+.phone,
+.whatsapp,
+.links,
+.dock {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+}
+.phone,
+.whatsapp {
+  min-height: 48px;
+  font-weight: 760;
+  font-size: 15px;
+  white-space: nowrap;
+}
+.phone:hover {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+.links {
+  flex-wrap: wrap;
+  justify-content: flex-start;
+  gap: 8px 16px;
+}
+.whatsapp {
+  background: #42e693;
+  color: #002513;
+  padding: 11px 19px;
+  border-radius: 40px;
+  transition:
+    background-color var(--micro),
+    transform var(--ui) var(--out);
+}
+.whatsapp:hover {
+  background: #77f6b9;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .whatsapp:hover {
+    transform: translateY(-2px);
+  }
+}
+.dock {
+  gap: 22px;
+}
+.dock .phone {
+  font-size: 14px;
+}
+.dock .phone svg {
+  color: #6debc3;
+}
+.dock .whatsapp {
+  min-height: 44px;
+  font-size: 15px;
+  color: #002116;
+}
+.dock .whatsapp:hover {
+  color: #002116;
+}
+@media (max-width: 760px) {
+  .dock {
+    position: fixed;
+    z-index: 4;
+    inset: auto 0 0;
+    background: white;
+    border-top: 1px solid #dae4e3;
+    box-shadow: 0 -5px 22px #001c210e;
+    justify-content: space-evenly;
+    padding: 9px 8px calc(9px + env(safe-area-inset-bottom));
+    gap: 6px;
+  }
+  .dock .phone,
+  .dock .phone:hover {
+    display: flex;
+    font-size: clamp(13px, 3.8vw, 16px);
+    gap: 5px;
+    color: #084f42;
+  }
+  .dock .phone svg {
+    color: inherit;
+  }
+  .dock .whatsapp {
+    padding: 10px clamp(9px, 4vw, 20px);
+    font-size: clamp(13px, 3.8vw, 16px);
+    gap: 6px;
+    box-shadow: none;
+  }
+}
+@media (max-width: 350px) {
+  .dock .phone svg {
+    display: none;
+  }
+}
