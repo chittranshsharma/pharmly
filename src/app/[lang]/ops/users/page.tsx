@@ -1,3 +1,4 @@
+import { segment, endingSoon } from '../metrics'
 import { revision } from '@/lib/admin-plan'
 import { notFound } from 'next/navigation'
 import Link from 'next/link'
@@ -9,8 +10,17 @@ import { status, type Account, type Shop } from '@/lib/model'
 import Directory from './Directory'
 import styles from '../ops.module.css'
 
-export const metadata = { title: 'Registered users', robots: { index: false, follow: false } }
-export default async function Users({ params }: { params: Promise<{ lang: string }> }) {
+export const metadata = {
+  title: 'Registered users',
+  robots: { index: false, follow: false },
+}
+export default async function Users({
+  params,
+  searchParams,
+}: {
+  params: Promise<{ lang: string }>
+  searchParams?: Promise<{ filter?: string }>
+}) {
   const { lang } = await params
   const me = await requireAccount(lang)
   if (me.role !== 'ops') notFound()
@@ -32,6 +42,8 @@ export default async function Users({ params }: { params: Promise<{ lang: string
         ...base,
         store: {
           version: revision(shop),
+          segment: segment(shop, now),
+          soon: endingSoon(shop, now),
           disabled: role === 'owner' ? !!shop.disabled : !!shop.staffAccess?.[id]?.disabled,
           ownerPaused: !!shop.disabled,
           name: p.name,
@@ -75,7 +87,7 @@ export default async function Users({ params }: { params: Promise<{ lang: string
         <h1>
           {hi ? 'पंजीकृत उपयोगकर्ता' : 'Registered users'} ({rows.length})
         </h1>
-        <Directory rows={rows} lang={lang} />
+        <Directory initial={(await searchParams)?.filter} rows={rows} lang={lang} />
       </div>
     </main>
   )
@@ -87,6 +99,8 @@ export type UserRow = {
   role: Account['role']
   joined: number
   store: null | {
+    segment: string
+    soon: boolean
     version: string
     disabled: boolean
     ownerPaused: boolean

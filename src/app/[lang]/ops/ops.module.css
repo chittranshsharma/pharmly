@@ -38,3 +38,86 @@
 .main label {
   font-size: 0.95rem;
 }
+
+.overview {
+  background: white;
+  border: 1px solid var(--line);
+  border-radius: 20px;
+  overflow: hidden;
+  padding-bottom: 16px;
+}
+.headline,
+.figures {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.headline {
+  background: #102e56;
+  color: white;
+}
+.headline a,
+.figures a {
+  display: flex;
+  flex-direction: column;
+  padding: clamp(14px, 3vw, 26px);
+  gap: 6px;
+  font-weight: 650;
+  font-size: clamp(0.87rem, 2vw, 1rem);
+  color: inherit;
+}
+.headline a {
+  justify-content: space-between;
+}
+.headline a + a {
+  border-left: 1px solid #ffffff40;
+  color: #98f4de;
+}
+.overview strong {
+  font-size: 2rem;
+  line-height: 1.15;
+  font-variant-numeric: tabular-nums;
+}
+.headline strong {
+  font-size: 2.65rem;
+}
+.figures a {
+  border-bottom: 1px solid var(--line);
+  box-shadow: 1px 0 var(--line);
+}
+.figures strong {
+  color: var(--blue);
+}
+.figures a:nth-child(3) strong {
+  color: #a74219;
+}
+.shortcuts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 24px;
+  padding: 8px 16px;
+}
+.shortcuts a,
+.overview small a {
+  color: var(--blue);
+  font-weight: 700;
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  font-size: 0.9rem;
+}
+.overview small {
+  display: block;
+  padding: 0 16px;
+  color: #485b72;
+}
+.overview a:hover {
+  text-decoration: underline;
+}
+.overview a:focus-visible {
+  outline-offset: -4px;
+}
+@media (min-width: 720px) {
+  .figures {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}

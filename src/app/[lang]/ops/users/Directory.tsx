@@ -5,10 +5,22 @@ import type { UserRow } from './page'
 import Manage from './Manage'
 import s from './users.module.css'
 
-export default function Directory({ rows, lang }: { rows: UserRow[]; lang: string }) {
+export default function Directory({
+  rows,
+  lang,
+  initial,
+}: {
+  initial?: string
+  rows: UserRow[]
+  lang: string
+}) {
   const t = (a: string, b: string) => (lang === 'hi' ? b : a)
   const [query, search] = useState(''),
-    [filter, select] = useState('all'),
+    [filter, select] = useState(
+      initial && ['subscribed', 'ongoing', 'ended', 'soon', 'paused', 'lapsed'].includes(initial)
+        ? initial
+        : 'all',
+    ),
     [limit, show] = useState(20)
   const fmt = new Intl.DateTimeFormat(lang === 'hi' ? 'hi-IN' : 'en-IN', {
     dateStyle: 'medium',
@@ -16,6 +28,12 @@ export default function Directory({ rows, lang }: { rows: UserRow[]; lang: strin
     timeZone: 'Asia/Kolkata',
   })
   const labels: Record<string, string> = {
+    subscribed: t('Active subscriptions', 'सक्रिय सदस्यताएँ'),
+    ongoing: t('Ongoing trials', 'जारी ट्रायल'),
+    ended: t('Expired trials', 'समाप्त ट्रायल'),
+    soon: t('Trials ending within 3 days', '3 दिन में खत्म होने वाले ट्रायल'),
+    paused: t('Deactivated pharmacies', 'निष्क्रिय दुकानें'),
+    lapsed: t('Expired subscriptions', 'समाप्त सदस्यताएँ'),
     owner: t('Owner', 'मालिक'),
     staff: t('Staff', 'कर्मचारी'),
     ops: t('Admin', 'एडमिन'),
@@ -32,12 +50,24 @@ export default function Directory({ rows, lang }: { rows: UserRow[]; lang: strin
   }
   function plan(u: UserRow) {
     const p = u.store
-    return !p ? '' : p.closed ? 'closed' : p.expired ? 'expired' : p.trial ? 'trial' : 'plan'
+    return !p
+      ? ''
+      : p.closed
+        ? 'closed'
+        : p.ownerPaused
+          ? 'paused'
+          : p.expired
+            ? 'expired'
+            : p.trial
+              ? 'trial'
+              : 'plan'
   }
   const q = query.trim().toLowerCase()
   const found = rows.filter((u) => {
     const p = u.store
-    if (filter !== 'all' && filter !== p?.state && filter !== plan(u) && filter !== u.role)
+    if (['subscribed', 'ongoing', 'ended', 'soon', 'paused', 'lapsed'].includes(filter)) {
+      if (u.role !== 'owner' || !(filter === 'soon' ? p?.soon : p?.segment === filter)) return false
+    } else if (filter !== 'all' && filter !== p?.state && filter !== plan(u) && filter !== u.role)
       return false
     return (
       !q ||
@@ -73,6 +103,12 @@ export default function Directory({ rows, lang }: { rows: UserRow[]; lang: strin
           >
             {[
               'all',
+              'subscribed',
+              'ongoing',
+              'ended',
+              'soon',
+              'paused',
+              'lapsed',
               'trial',
               'plan',
               'expired',

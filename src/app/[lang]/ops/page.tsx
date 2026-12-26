@@ -3,7 +3,8 @@ import { Brand, Language } from '@/components/Brand'
 import { requireAccount, assertOrigin, logout } from '@/lib/auth'
 import { requestRefund, refundEligibility, type Order } from '@/lib/billing'
 import { identity, reviewShop, resolveCase, type Case } from '@/lib/cases'
-import { list, local } from '@/lib/db'
+import { segment, endingSoon, pendingCallback } from './metrics'
+import { memberCount, list, local } from '@/lib/db'
 import type { Delivery } from '@/lib/messages'
 import type { Shop } from '@/lib/model'
 import styles from './ops.module.css'
@@ -14,7 +15,7 @@ export default async function Page({
   searchParams,
 }: {
   params: Promise<{ lang: string }>
-  searchParams: Promise<{ error?: string }>
+  searchParams: Promise<{ error?: string; view?: string }>
 }) {
   const lang = (await params).lang === 'hi' ? 'hi' : 'en'
   const me = await requireAccount(lang)
@@ -26,11 +27,12 @@ export default async function Page({
       timeStyle: 'short',
       timeZone: 'Asia/Kolkata',
     }).format(time)
-  const [cases, shops, orders, deliveries] = await Promise.all([
+  const [cases, shops, orders, deliveries, total] = await Promise.all([
     list<Case>('case:'),
     list<Shop>('shop:'),
     list<Order>('order:'),
     list<Delivery>('delivery:'),
+    memberCount(),
   ])
   const inbox = cases
     .map((c) => c.value)
@@ -43,7 +45,23 @@ export default async function Page({
     .filter((o) => ['paid', 'review', 'refunded'].includes(o.state))
     .sort((a, b) => b.created - a.created)
   const queue = reviews.filter((s) => !s.approved || s.held)
-  const error = (await searchParams).error
+  const { error, view } = await searchParams
+  const callbacks = inbox.filter(pendingCallback)
+  const requests = view === 'callbacks' ? callbacks : inbox
+  const now = new Date().getTime()
+  const counts = {
+    closed: 0,
+    paused: 0,
+    ended: 0,
+    lapsed: 0,
+    ongoing: 0,
+    subscribed: 0,
+    soon: 0,
+  }
+  for (const { value: shop } of shops) {
+    counts[segment(shop, now)]++
+    if (endingSoon(shop, now)) counts.soon++
+  }
   const path = '/' + lang + '/ops'
   function label(value: string) {
     const labels: Record<string, string> = {
@@ -88,12 +106,12 @@ export default async function Page({
     } catch {
       redirect(path + '?error=1')
     }
-    redirect(path)
+    redirect(view === 'callbacks' ? path + '?view=callbacks#inbox' : path)
   }
   function shopControl(shop: Shop) {
     const p = shop.profile
     return (
-      <article id={'shop-'+shop.id} key={shop.id} className="panel stack">
+      <article id={'shop-' + shop.id} key={shop.id} className="panel stack">
         <div>
           <h3>{p.name || shop.slug}</h3>
           <p className="muted">
@@ -182,9 +200,56 @@ export default async function Page({
             )}
           </p>
         )}
+        <section className={styles.overview} aria-label={t('Overview', 'एक नज़र में')}>
+          <div className={styles.headline}>
+            <a href={path + '/users'}>
+              <span>{t('Registered users', 'पंजीकृत उपयोगकर्ता')} ↗</span>
+              <strong>{total}</strong>
+            </a>
+            <a href={path + '?view=callbacks#inbox'}>
+              <span>{t('Pending callbacks', 'बाकी कॉल')} ↗</span>
+              <strong>{callbacks.length}</strong>
+            </a>
+          </div>
+          <div className={styles.figures}>
+            {(
+              [
+                ['subscribed', t('Active subscriptions', 'सक्रिय सदस्यताएँ')],
+                ['ongoing', t('Ongoing trials', 'जारी ट्रायल')],
+                ['ended', t('Expired trials', 'समाप्त ट्रायल')],
+                ['soon', t('Trials ending in 3 days or less', '3 दिन में खत्म होने वाले ट्रायल')],
+              ] as const
+            ).map(([key, title]) => (
+              <a key={key} href={path + '/users?filter=' + key}>
+                <strong>{counts[key]}</strong>
+                {title}
+              </a>
+            ))}
+          </div>
+          <div className={styles.shortcuts}>
+            <a href="#reviews">
+              {t('Awaiting review or on hold', 'जाँच या रोक बाकी')} · {queue.length}
+            </a>
+            <a href={path + '/users?filter=lapsed'}>
+              {t('Expired subscriptions', 'समाप्त सदस्यताएँ')} · {counts.lapsed}
+            </a>
+            <a href={path + '/users?filter=paused'}>
+              {t('Deactivated pharmacies', 'निष्क्रिय दुकानें')} · {counts.paused}
+            </a>
+          </div>
+          <small>
+            {t(
+              'Plans and trials count each pharmacy once. Deactivated and closed pharmacies are excluded.',
+              'हर दुकान का प्लान या ट्रायल एक बार गिना जाता है। निष्क्रिय और बंद दुकानें शामिल नहीं हैं।',
+            )}
+          </small>
+          <small>
+            {t('Updated', 'अपडेट')} {format(now)} IST · <a href={path}>{t('Refresh', 'फिर देखें')}</a>
+          </small>
+        </section>
         <nav className="row">
           <a href={path + '/users'}>{t('Registered users', 'पंजीकृत उपयोगकर्ता')}</a>
-          <a href="#inbox">
+          <a href={path + '#inbox'}>
             {t('Requests', 'अनुरोध')} ({inbox.length})
           </a>
           <a href="#reviews">
@@ -195,9 +260,18 @@ export default async function Page({
             {t('Delivery failures', 'विफल संदेश')} ({failed.length})
           </a>
         </nav>
-        <h2 id="inbox">{t('Open requests', 'खुले अनुरोध')}</h2>
-        {!inbox.length && <p className="muted">{t('No open requests.', 'कोई खुला अनुरोध नहीं है।')}</p>}
-        {inbox.map((c) => (
+        <h2 id="inbox">
+          {view === 'callbacks'
+            ? t('Pending callbacks', 'बाकी कॉल')
+            : t('Open requests', 'खुले अनुरोध')}
+        </h2>
+        {view === 'callbacks' && (
+          <a href={path + '#inbox'}>{t('See all requests', 'सभी अनुरोध देखें')}</a>
+        )}
+        {!requests.length && (
+          <p className="muted">{t('No open requests.', 'कोई खुला अनुरोध नहीं है।')}</p>
+        )}
+        {requests.map((c) => (
           <article key={c.id} className="panel stack">
             <div>
               <p className="eyebrow">
@@ -211,6 +285,16 @@ export default async function Page({
               </p>
             </div>
             <p>{c.message}</p>
+            {pendingCallback(c) && /^\d{10}$/.test(c.mobile) && (
+              <div className="row">
+                <a className="btn" href={'tel:+91' + c.mobile}>
+                  {t('Call now', 'कॉल करें')}
+                </a>
+                <a className="btn secondary" href={'https://wa.me/91' + c.mobile} rel="noreferrer">
+                  WhatsApp
+                </a>
+              </div>
+            )}
             {c.shopId && (
               <p className="muted">
                 {t('Account', 'खाता')} · {c.shopId}
@@ -251,7 +335,9 @@ export default async function Page({
           <summary>
             {t('Approved stores', 'स्वीकृत दुकानें')} ({reviews.length - queue.length})
           </summary>
-          <div className="grid2">{reviews.filter((s) => s.approved && !s.held).map(shopControl)}</div>
+          <div className="grid2">
+            {reviews.filter((s) => s.approved && !s.held).map(shopControl)}
+          </div>
         </details>
         <h2 id="billing">{t('Payment reviews', 'भुगतान समीक्षा')}</h2>
         {!payments.length && (
@@ -265,7 +351,8 @@ export default async function Page({
             </summary>
             <div className="stack">
               <p>
-                {format(order.created)} IST · {order.shopId} · {order.payment || '—'} · {order.policy}
+                {format(order.created)} IST · {order.shopId} · {order.payment || '—'} ·{' '}
+                {order.policy}
               </p>
               {order.refundState && (
                 <p>
@@ -298,10 +385,13 @@ export default async function Page({
           </details>
         ))}
         <h2 id="alerts">{t('Notification failures', 'विफल सूचनाएँ')}</h2>
-        {!failed.length && <p className="muted">{t('No delivery failures.', 'कोई संदेश विफल नहीं हुआ।')}</p>}
+        {!failed.length && (
+          <p className="muted">{t('No delivery failures.', 'कोई संदेश विफल नहीं हुआ।')}</p>
+        )}
         {failed.map(({ key, value: v }) => (
           <p className="panel" key={key}>
-            {v.shopId} · {label(v.channel)} · {label(v.kind)} · {t('Attempts', 'प्रयास')} {v.attempts}/3
+            {v.shopId} · {label(v.channel)} · {label(v.kind)} · {t('Attempts', 'प्रयास')}{' '}
+            {v.attempts}/3
           </p>
         ))}
       </div>

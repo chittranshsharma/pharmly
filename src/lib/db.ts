@@ -30,6 +30,14 @@ export async function read<T>(key: string): Promise<T | null> {
     : (await sql()`select body from pharmly_data where key=${key}`)[0]
   return row ? JSON.parse(String(row.body)) : null
 }
+export async function memberCount(): Promise<number> {
+  if (local) {
+    const row = sqlite().prepare("select count(*) as n from records where substr(key,1,7)='member:'").get() as { n: number }
+    return Number(row.n)
+  }
+  const [row] = await sql()`select count(*) as n from pharmly_data where starts_with(key,'member:')`
+  return Number(row.n)
+}
 export async function list<T>(prefix: string): Promise<{ key: string; value: T }[]> {
   if (!prefix) throw Error('Prefix required')
   const rows = local
